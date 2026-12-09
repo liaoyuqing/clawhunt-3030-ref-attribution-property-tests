@@ -73,6 +73,17 @@ docs/evidence/          真实跑出来的证据
 | S2-CRM 会员数据中台与 CRM | `src/refattr/stubs/crm.py` | 实现 `upsert_customer`（按 org_id + site_id + external_ref 幂等）、`sync_contract_signed`、`post_payment_event`、`post_refund_event`（按事件 id 幂等） |
 | 事件总线 | `src/refattr/stubs/events.py` | 结算相关事件：`application.*`、`referral.*`、`contract.signed`、`payment.posted`、`reward.*`、`adjustment.approved` |
 
+## 替换点
+
+`src/refattr` 是可替换的**参考实现**，不是需求定义本身。接入真实系统时只改三处：
+
+| 位置 | 作用 | 替换方式 |
+| --- | --- | --- |
+| `src/refattr/engine.py` | 门面：申请、审核、报备、归属受理、签约、回款、奖励计算、冲回、结算单状态机 | 保持同一组方法签名，内部换成 S2 服务调用 + 数据库事务 |
+| `src/refattr/stubs/` | `iam.py`（S2-IAM）、`crm.py`（S2-CRM）、`events.py`（事件总线） | 按 README 上文的对接点换成真实客户端，签名不变 |
+| `src/refattr/settlement.py` | 月度结算：期初抵扣、行归属、状态推进、守恒计数 | 换成持久的结算单表与行表，同一套口径 |
+
+测试只依赖门面方法，不依赖内部实现，所以替换后 `tests/property` 与 `tests/e2e` 可直接复跑。
 ## CI
 
 `.github/workflows/ci.yml` 在 Python 3.11 与 3.12 上分别跑属性测试、端到端测试、样例计数，

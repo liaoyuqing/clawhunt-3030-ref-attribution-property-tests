@@ -1,35 +1,35 @@
 {
-  "run_id": "20261210T014222",
-  "measured_at": "2026-12-10T01:46:37",
+  "run_id": "20261210T022304",
+  "measured_at": "2026-12-10T02:27:57",
   "python": "3.11.9",
   "platform": "Windows-10-10.0.26300-SP0",
   "stages": [
     {
       "stage": "step: property tests P1..P5",
-      "seconds": 65.72,
+      "seconds": 36.05,
       "returncode": 0,
       "tail": "PASSED tests/property/test_p5_conservation.py::test_p5_generated_but_unconfirmed_is_pending"
     },
     {
       "stage": "step: end-to-end walkthrough",
-      "seconds": 2.08,
+      "seconds": 1.39,
       "returncode": 0,
       "tail": "PASSED tests/e2e/test_e2e_settlement.py::test_e2e_referral_reward_settlement_chain"
     },
     {
       "stage": "step: example counts evidence",
-      "seconds": 187.41,
+      "seconds": 255.56,
       "returncode": 0,
       "tail": "}"
     },
     {
       "stage": "job: total vs timeout-minutes 10",
-      "seconds": 255.2,
+      "seconds": 292.99,
       "returncode": 0,
       "tail": "within the 10 minute job budget"
     }
   ],
-  "total_seconds": 255.2,
+  "total_seconds": 292.99,
   "budget_seconds": 600,
   "within_budget": true
 }

@@ -4,23 +4,33 @@
   a 金额是 int（不是 bool、不是 float）
   b 0 <= amount <= cap_fen
   c 未封顶时 amount == points + fixed，封顶时 amount == cap_fen
-  d 计算全程没有浮点（monkeypatch 把 float 运算变成异常）
+  d 计算全程没有浮点（把 float 构造成异常仍然算得出来）
+  e 上游配置值只有整数分才被接受，布尔、浮点、非数字文本一律拒绝
+
+四条测试全部是 hypothesis 属性测试，没有普通用例凑数：每条都从生成域里取 250 个互不相同的输入。
 """
 from __future__ import annotations
-
 
 import builtins
 import contextlib
 
-from hypothesis import HealthCheck, given, settings
+import pytest
+from hypothesis import HealthCheck, given, settings, strategies as st
 
-from tests.conftest import _mark
 from refattr.models import Policy
-from refattr.money import fen
+from refattr.money import MoneyError, fen
 from refattr.rewards import compute_reward
+from tests.conftest import _mark
 from tests.property.strategies import base_st, policy_st
 
 P2 = settings(max_examples=250, deadline=None, suppress_health_check=[HealthCheck.too_slow])
+
+# 非整数分输入：浮点、布尔、以及不能解析成整数的任意文本，整个生成域远大于 250。
+NON_FEN = st.one_of(
+    st.floats(allow_nan=False, allow_infinity=False),
+    st.booleans(),
+    st.text().filter(lambda s: not s.strip().lstrip("-").isdigit()),
+)
 
 
 @P2
@@ -53,7 +63,7 @@ def test_p2_no_float(pol, base):
         real = builtins.float
 
         def forbidden(*a, **k):
-            raise AssertionError("float conversion inside reward calculation")
+            raise AssertionError('float conversion inside reward calculation')
 
         builtins.float = forbidden
         try:
@@ -64,17 +74,22 @@ def test_p2_no_float(pol, base):
     with no_float():
         bd = compute_reward(Policy(rate_bp, fixed, cap), base)
     assert type(bd.amount_fen) is int
+    assert 0 <= bd.amount_fen <= cap
 
 
-def test_p2_zero_cap_is_always_zero():
+@P2
+@given(pol=policy_st, base=base_st)
+def test_p2_zero_cap_is_always_zero(pol, base):
     _mark("P2", 'test_p2_reward_bounds.py::test_p2_zero_cap_is_always_zero')
-    assert compute_reward(Policy(125, 500, 0), 12_345_678).amount_fen == 0
+    rate_bp, fixed, _ = pol
+    bd = compute_reward(Policy(rate_bp, fixed, 0), base)
+    assert bd.amount_fen == 0
+    assert 0 <= bd.amount_fen <= bd.cap_fen == 0
 
 
-def test_p2_int_parser_rejects_non_fen():
+@P2
+@given(bad=NON_FEN)
+def test_p2_int_parser_rejects_non_fen(bad):
     _mark("P2", 'test_p2_reward_bounds.py::test_p2_int_parser_rejects_non_fen')
-    import pytest
-    from refattr.money import MoneyError
-    for bad in ("1.5", "abc", True, 1.0):
-        with pytest.raises(MoneyError):
-            fen(bad)
+    with pytest.raises(MoneyError):
+        fen(bad)

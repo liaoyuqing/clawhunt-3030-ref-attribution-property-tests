@@ -1,0 +1,11 @@
+﻿============================= test session starts =============================
+collected 18 items
+
+tests\e2e\test_e2e_settlement.py .                                       [  5%]
+tests\property\test_p1_attribution.py ...                                [ 22%]
+tests\property\test_p2_reward_bounds.py ....                             [ 44%]
+tests\property\test_p3_determinism.py ...                                [ 61%]
+tests\property\test_p4_clawback.py ....                                  [ 83%]
+tests\property\test_p5_conservation.py ...                               [100%]
+
+============================= 18 passed in 36.51s =============================

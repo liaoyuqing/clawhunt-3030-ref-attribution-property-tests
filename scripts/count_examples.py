@@ -1,8 +1,9 @@
-"""Runs every property test twice, with different Hypothesis seeds, and records
-the number of generated examples per property (AC1 evidence).
+"""Runs every property test with two Hypothesis seeds and records how many examples
+each test actually generated (AC1 evidence).
 
-The two runs must both pass; the example counters are summed into
-docs/evidence/property-examples.json.
+Both replays must pass. Per-test counts are read from the PROPERTY-EXAMPLES lines that
+tests/conftest.py writes, and summarised into docs/evidence/property-examples.json/.md
+plus one raw mark log per seed.
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'docs' / 'evidence'
 PY = sys.executable
+SEEDS = (11, 23)
 
 FILES = [
     'tests/property/test_p1_attribution.py',
@@ -26,90 +28,107 @@ FILES = [
     'tests/property/test_p5_conservation.py',
 ]
 
-MARK = re.compile(r'^PROPERTY-EXAMPLES\s+([A-Z]\d)\s+(\S+)\s+(\d+)\s+([0-9.]+)\s*(\w+)')
+MARK = re.compile(r'^PROPERTY-EXAMPLES\s+([A-Z]\d)\s+(\S+)\s+(\d+)\s+([0-9.]+)\s+(\w+)\s+seed=(\d+)')
 
 
-def run_pytest(seed: int) -> tuple[int, list[str], str]:
+def replay(seed: int) -> tuple[int, list[str], str]:
     env = dict(os.environ)
     env['HYPOTHESIS_SEED'] = str(seed)
     env['PROPERTY_MARKERS'] = '1'
-    env['PROPERTY_LOG'] = str(OUT / 'property-marks.log')
     env['PROPERTY_SEED'] = str(seed)
+    env['PROPERTY_LOG'] = str(OUT / f'property-marks-{seed}.log')
     cmd = [PY, '-B', '-m', 'pytest'] + FILES + [
         '-q', '--no-header', '-p', 'no:cacheprovider', '-s', '-rp']
     proc = subprocess.run(cmd, cwd=str(ROOT), env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     lines = proc.stdout.splitlines()
-    print(f'--- seed {seed} returncode {proc.returncode} lines {len(lines)}')
-    for line in lines:
-        if line.startswith('PROPERTY-'):
-            print(line)
-    return proc.returncode, lines, (OUT / 'property-marks.log').read_text(encoding='utf-8')
+    log = OUT / f'property-marks-{seed}.log'
+    raw = log.read_text(encoding='utf-8') if log.exists() else ''
+    print(f'--- seed {seed}: returncode {proc.returncode}, {len(lines)} output lines, log lines {len(raw.splitlines())}')
+    return proc.returncode, lines, raw
 
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    totals: dict[str, dict] = {}
-    run_log: list[dict] = []
-    for seed in (11, 23):
-        
+    per_test: dict[tuple[str, str], dict] = {}
+    runs: list[dict] = []
+    for seed in SEEDS:
         started = datetime.now()
-        (OUT / 'property-marks.log').unlink(missing_ok=True)
-        (OUT / ('property-marks-%d.log' % seed)).unlink(missing_ok=True)
-        returncode, lines, raw = run_pytest(seed)
-        lines = raw.splitlines()
-        if lines and (OUT / 'property-marks.log').exists():
-            (OUT / ('property-marks-%d.log' % seed)).write_text(raw, encoding='utf-8')
-        run_log.append({'seed': seed, 'returncode': returncode,
-                        'started': started.isoformat(timespec='seconds'),
-                        'lines': len(lines), 'tail': lines[-3:]})
-        for line in lines:
+        (OUT / f'property-marks-{seed}.log').unlink(missing_ok=True)
+        code, lines, raw = replay(seed)
+        marks = [l.strip() for l in raw.splitlines() if l.strip().startswith('PROPERTY-EXAMPLES')]
+        runs.append({'seed': seed, 'returncode': code, 'output_lines': len(lines),
+                     'mark_lines': len(marks),
+                     'started': started.isoformat(timespec='seconds')})
+        if code != 0:
+            print(raw[-3000:])
+            return 1
+        for line in marks:
             m = MARK.match(line)
             if not m:
                 continue
-            pid, name = m.group(1), m.group(2).split('::')[-1]
-            n, seconds = int(m.group(3)), float(m.group(4))
-            row = totals.setdefault(pid, {'property': pid, 'tests': [], 'examples': 0, 'seconds': 0.0,
-                                          'max_per_test': 0, 'statuses': set()})
-            row['tests'].append(name)
-            row['examples'] += n
-            row['max_per_test'] = max(row['max_per_test'], n)
-            row.setdefault('per_test', []).append({'test': name, 'examples': n, 'seed': seed})
-            row['statuses'].add(m.group(5) if m.lastindex and m.lastindex >= 5 else 'n/a')
-            row['seconds'] = round(row['seconds'] + seconds, 3)
-        if returncode != 0:
-            print(raw[-3000:])
-            return 1
-    rows = [totals[k] for k in sorted(totals)]
-    for r in rows:
-        r['statuses'] = sorted(r['statuses'])
-    for r in rows:
-        r.pop('per_test', None)
-    payload = {'runs': run_log, 'settings': {'max_examples': 250, 'deadline': None, 'derandomize': True},
-               'per_property': rows,
-               'total_examples': sum(r['examples'] for r in rows)}
+            pid, name, n, seconds, status, seen_seed = (m.group(1), m.group(2), int(m.group(3)),
+                                                      float(m.group(4)), m.group(5), int(m.group(6)))
+            key = (pid, name)
+            row = per_test.setdefault(key, {'property': pid, 'test': name,
+                                            'examples': {}, 'seconds': {}, 'status': {}})
+            row['examples'][seen_seed] = n
+            row['seconds'][seen_seed] = seconds
+            row['status'][seen_seed] = status
+    tests = sorted(per_test.values(), key=lambda r: (r['property'], r['test']))
+    for row in tests:
+        counts = list(row['examples'].values())
+        row['examples_per_run'] = counts
+        row['examples_total'] = sum(counts)
+        row['min_examples_per_run'] = min(counts)
+        row['statuses'] = sorted(set(row['status'].values()))
+        row['seconds_total'] = round(sum(row['seconds'].values()), 3)
+        del row['status']
+    totals: dict[str, dict] = {}
+    for row in tests:
+        agg = totals.setdefault(row['property'], {'property': row['property'], 'tests': 0,
+                                                    'examples': 0, 'min_examples_per_run': None,
+                                                    'seconds': 0.0})
+        agg['tests'] += 1
+        agg['examples'] += row['examples_total']
+        low = row['min_examples_per_run']
+        agg['min_examples_per_run'] = low if agg['min_examples_per_run'] is None \
+            else min(agg['min_examples_per_run'], low)
+        agg['seconds'] = round(agg['seconds'] + row['seconds_total'], 3)
+    props = [totals[k] for k in sorted(totals)]
+    payload = {'runs': runs,
+               'settings': {'max_examples': 250, 'deadline': None, 'derandomize': True},
+               'per_test': tests,
+               'per_property': props,
+               'total_examples': sum(t['examples_total'] for t in tests),
+               'total_tests': len(tests),
+               'all_tests_at_least_200_per_run': all(t['min_examples_per_run'] >= 200 for t in tests)}
     (OUT / 'property-examples.json').write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     md = ['# Property test example counts', '',
-          'Each property is generated by its own hypothesis test(s) with max_examples=250 and',
-          'derandomize=True, replayed with two seeds (11 and 23).', '',
-          '| property | defining tests | max examples per test | total runs | max examples first test | seconds |',
+          'All property tests share one profile: max_examples=250, deadline=None, derandomize=True.',
+          'Each test is replayed with seeds ' + ' and '.join(str(s) for s in SEEDS) + '.', '',
+          '| property | test | seed 11 | seed 23 | total | status |',
           '| --- | --- | --- | --- | --- | --- |']
-    for r in rows:
-        uniq = sorted(set(r['tests']))
-        first = uniq[0] if uniq else 'n/a'
-        best = 0
-        for name in uniq:
-            n = 0
-            for pair in r.get('per_test', []):
-                if pair.get('test') == name:
-                    n = max(n, pair.get('examples', 0))
-            best = max(best, n)
+    for row in tests:
         md.append('| {} | {} | {} | {} | {} | {} |'.format(
-            r['property'], len(uniq), r['max_per_test'], len(r['tests']), best, r['seconds']))
-    md += ['', 'total examples across the replays: {}'.format(payload['total_examples']), '']
+            row['property'], row['test'], row['examples'][11], row['examples'][23],
+            row['examples_total'], ', '.join(row['statuses'])))
+    md += ['', '| property | tests | total examples | min per run | seconds |',
+           '| --- | --- | --- | --- | --- |']
+    for agg in props:
+        md.append('| {} | {} | {} | {} | {} |'.format(agg['property'], agg['tests'],
+                                                     agg['examples'],
+                                                     agg['min_examples_per_run'],
+                                                     agg['seconds']))
+    md += ['', 'total examples across the two replays: {}'.format(payload['total_examples']),
+           'every test at least 200 examples per run: {}'.format(
+               payload['all_tests_at_least_200_per_run']), '']
     (OUT / 'property-examples.md').write_text('\n'.join(md), encoding='utf-8')
-    print(json.dumps(payload, ensure_ascii=False, indent=2))
+    print(json.dumps({'per_property': props, 'total_examples': payload['total_examples'],
+                      'total_tests': payload['total_tests'],
+                      'all_tests_at_least_200_per_run': payload['all_tests_at_least_200_per_run']},
+                     ensure_ascii=False, indent=2))
     return 0
 
 
