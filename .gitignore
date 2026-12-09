@@ -1,0 +1,18 @@
+# local delivery notes and secrets never ship
+session-id.txt
+REQUIREMENT.md
+REVIEW.md
+REVIEW-ROUND-*.md
+HANDOFF.md
+trace*.txt
+.env
+*.pem
+*.key
+
+# tool output
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.hypothesis/
+*.log.tmp

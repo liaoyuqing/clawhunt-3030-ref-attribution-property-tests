@@ -1,0 +1,12 @@
+[project]
+name = "refattr"
+version = "1.0.0"
+description = "Referral attribution and reward settlement engine with property tests"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["e2e: end-to-end settlement walkthrough",
+    "property: hypothesis property test with a named P1-P5 identifier"]

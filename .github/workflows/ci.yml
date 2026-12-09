@@ -1,0 +1,38 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Property tests (P1 P5)
+        env:
+          HYPOTHESIS_SEED: '11'
+        run: python -m pytest tests/property -q --no-header -p no:cacheprovider -rA
+      - name: End-to-end walkthrough
+        run: python -m pytest tests/e2e -q --no-header -p no:cacheprovider -rA
+      - name: Evidence
+        run: python scripts/count_examples.py
+      - name: Upload evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.python-version }}
+          path: docs/evidence/

@@ -1,0 +1,124 @@
+{
+  "steps": [
+    {
+      "step": 0,
+      "actor": "system",
+      "state": "partner_registered",
+      "amount_fen": 0,
+      "note": "rate 500bp, fixed 2000, cap 50000"
+    },
+    {
+      "step": 1,
+      "actor": "channel partner",
+      "state": "submitted",
+      "amount_fen": 0,
+      "note": "application ap-0001"
+    },
+    {
+      "step": 2,
+      "actor": "partner ops",
+      "state": "approved",
+      "amount_fen": 0,
+      "note": "review approved"
+    },
+    {
+      "step": 3,
+      "actor": "channel partner",
+      "state": "submitted",
+      "amount_fen": 0,
+      "note": "referral rf-00001"
+    },
+    {
+      "step": 4,
+      "actor": "partner ops",
+      "state": "accepted",
+      "amount_fen": 0,
+      "note": "winner rf-00001"
+    },
+    {
+      "step": 5,
+      "actor": "sales",
+      "state": "signed",
+      "amount_fen": 0,
+      "note": "contract ct-1001"
+    },
+    {
+      "step": 6,
+      "actor": "finance",
+      "state": "posted",
+      "amount_fen": 400000,
+      "note": "payment pm-1"
+    },
+    {
+      "step": 7,
+      "actor": "partner ops",
+      "state": "calculated",
+      "amount_fen": 22000,
+      "note": "base 400000 x 500bp + 2000"
+    },
+    {
+      "step": 8,
+      "actor": "system",
+      "state": "draft",
+      "amount_fen": 22000,
+      "note": "statement st-00001"
+    },
+    {
+      "step": 9,
+      "actor": "channel partner",
+      "state": "confirmed",
+      "amount_fen": 22000,
+      "note": "confirmed by partner"
+    },
+    {
+      "step": 10,
+      "actor": "finance",
+      "state": "approved",
+      "amount_fen": 22000,
+      "note": "approved by finance"
+    },
+    {
+      "step": 11,
+      "actor": "finance",
+      "state": "paid",
+      "amount_fen": 22000,
+      "note": "payment registered"
+    },
+    {
+      "step": 12,
+      "actor": "finance",
+      "state": "clawback",
+      "amount_fen": -5500,
+      "note": "refund 100000 of 400000"
+    },
+    {
+      "step": 13,
+      "actor": "system",
+      "state": "draft",
+      "amount_fen": -5500,
+      "note": "offset in next period"
+    },
+    {
+      "step": 14,
+      "actor": "finance",
+      "state": "adjustment_approved",
+      "amount_fen": -3000,
+      "note": "adjustment adj-0001"
+    },
+    {
+      "step": 15,
+      "actor": "system",
+      "state": "conservation",
+      "amount_fen": 13500,
+      "note": "rewards 22000 + adjustments -3000 - clawbacks 5500"
+    }
+  ],
+  "totals": {
+    "settled": 22000,
+    "carried": -8500,
+    "pending": 0,
+    "rewards": 22000,
+    "adjustments": -3000,
+    "clawbacks": 5500
+  }
+}

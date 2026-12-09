@@ -1,0 +1,123 @@
+{
+  "runs": [
+    {
+      "seed": 11,
+      "returncode": 0,
+      "started": "2026-12-10T01:43:30",
+      "lines": 17,
+      "tail": [
+        "PROPERTY-EXAMPLES P5 test_p5_conservation 250 0.782 passed seed=11",
+        "PROPERTY-EXAMPLES P5 test_p5_pending_zero_after_full_run 250 0.388 passed seed=11",
+        "PROPERTY-EXAMPLES P5 test_p5_generated_but_unconfirmed_is_pending 250 0.136 passed seed=11"
+      ]
+    },
+    {
+      "seed": 23,
+      "returncode": 0,
+      "started": "2026-12-10T01:45:14",
+      "lines": 17,
+      "tail": [
+        "PROPERTY-EXAMPLES P5 test_p5_conservation 250 0.825 passed seed=23",
+        "PROPERTY-EXAMPLES P5 test_p5_pending_zero_after_full_run 250 0.389 passed seed=23",
+        "PROPERTY-EXAMPLES P5 test_p5_generated_but_unconfirmed_is_pending 250 0.158 passed seed=23"
+      ]
+    }
+  ],
+  "settings": {
+    "max_examples": 250,
+    "deadline": null,
+    "derandomize": true
+  },
+  "per_property": [
+    {
+      "property": "P1",
+      "tests": [
+        "test_p1_single_accept",
+        "test_p1_earliest_wins",
+        "test_p1_order_and_concurrency_agree",
+        "test_p1_single_accept",
+        "test_p1_earliest_wins",
+        "test_p1_order_and_concurrency_agree"
+      ],
+      "examples": 1500,
+      "seconds": 4.502,
+      "max_per_test": 250,
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "property": "P2",
+      "tests": [
+        "test_p2_non_negative_and_capped",
+        "test_p2_no_float",
+        "test_p2_zero_cap_is_always_zero",
+        "test_p2_int_parser_rejects_non_fen",
+        "test_p2_non_negative_and_capped",
+        "test_p2_no_float",
+        "test_p2_zero_cap_is_always_zero",
+        "test_p2_int_parser_rejects_non_fen"
+      ],
+      "examples": 1004,
+      "seconds": 0.848,
+      "max_per_test": 250,
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "property": "P3",
+      "tests": [
+        "test_p3_repeatable",
+        "test_p3_independent_engines_agree",
+        "test_p3_matches_subprocess",
+        "test_p3_repeatable",
+        "test_p3_independent_engines_agree",
+        "test_p3_matches_subprocess"
+      ],
+      "examples": 1500,
+      "seconds": 163.988,
+      "max_per_test": 250,
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "property": "P4",
+      "tests": [
+        "test_p4_single_clawback_bounded",
+        "test_p4_accumulated_bounded",
+        "test_p4_full_refund_zeroes_out",
+        "test_p4_refund_before_payment_claws_nothing",
+        "test_p4_single_clawback_bounded",
+        "test_p4_accumulated_bounded",
+        "test_p4_full_refund_zeroes_out",
+        "test_p4_refund_before_payment_claws_nothing"
+      ],
+      "examples": 2000,
+      "seconds": 2.027,
+      "max_per_test": 250,
+      "statuses": [
+        "passed"
+      ]
+    },
+    {
+      "property": "P5",
+      "tests": [
+        "test_p5_conservation",
+        "test_p5_pending_zero_after_full_run",
+        "test_p5_generated_but_unconfirmed_is_pending",
+        "test_p5_conservation",
+        "test_p5_pending_zero_after_full_run",
+        "test_p5_generated_but_unconfirmed_is_pending"
+      ],
+      "examples": 1500,
+      "seconds": 2.678,
+      "max_per_test": 250,
+      "statuses": [
+        "passed"
+      ]
+    }
+  ],
+  "total_examples": 7504
+}
