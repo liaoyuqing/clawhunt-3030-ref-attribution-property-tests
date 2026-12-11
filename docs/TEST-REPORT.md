@@ -1,7 +1,7 @@
 # 测试报告 · S6-REF-020 归属与奖励计算的属性测试及端到端结算测试
 
 结论：17 条属性测试全部通过，每条测试在两个种子上各生成 250 个样例，合计 8500 个样例；
-端到端链路 1 条测试通过并逐步记录状态与整数分金额；按 CI 步骤回放的总耗时 292.99 秒，在 10 分钟预算之内。
+端到端链路 1 条测试通过并逐步记录状态与整数分金额；真实 GitHub Actions 运行（run #2，HEAD d16ab73）整轮 58 秒、两个 job 51/53 秒，远在 10 分钟预算之内。
 以下数字都来自本仓 `docs/evidence/` 下的真实运行记录。
 
 ## 1. 属性测试（对应验收标准 1）
@@ -51,18 +51,42 @@
 
 ## 3. CI 时间（对应验收标准 3）
 
-`docs/evidence/ci-log.md` 按 `.github/workflows/ci.yml` 的步骤逐段计时：
+真实 GitHub Actions 运行记录，不是本机模拟。仓库 public、默认分支 main，`push` 触发；
+workflow `.github/workflows/ci.yml` 在 `ubuntu-latest` 上跑 `python-version: ['3.11', '3.12']` 矩阵，
+两个 job 并行，`timeout-minutes: 10`。
 
-| 步骤 | 秒 | exit |
-| --- | --- | --- |
-| 属性测试 P1..P5 | 36.05 | 0 |
-| 端到端链路 | 1.39 | 0 |
-| 样例计数证据 | 255.56 | 0 |
-| job 合计对照 timeout-minutes 10 | 292.99 | 0 |
+**Run #2**（当前 HEAD d16ab73）
 
-job 合计 292.99 秒，预算 600 秒 -> within budget: True。样例计数一步占大头，因为它要把五条属性在两个种子上各回放一遍；
-如果 CI 只要求通过与否，可以只保留属性测试与端到端两步（合计 37.44 秒）。
+| 项 | 值 |
+| --- | --- |
+| run id | 48375021430 |
+| run number | 2 |
+| event | push |
+| head sha | d16ab73 |
+| conclusion | success |
+| 整轮耗时 | 58 秒 |
+| 页面 | https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48375021430 |
 
+| job | 结论 | 起止（UTC） | 耗时 |
+| --- | --- | --- | --- |
+| test (3.11) | success | 18:32:21 → 18:33:14 | 53 秒 |
+| test (3.12) | success | 18:32:21 → 18:33:12 | 51 秒 |
+
+run #2 的 job `test (3.12)` 步骤耗时：Set up job 1s、checkout 1s、setup-python 1s、**Install 5s**、
+Property tests 14s、End-to-end 0s、Evidence 26s、Upload evidence 1s、Post steps 0s。
+job `test (3.11)`：Set up job 1s、checkout 1s、setup-python 3s、**Install 5s**、Property tests 15s、
+End-to-end 0s、Evidence 25s、Upload evidence 1s、Post steps 0–1s。
+
+**Run #1**：id 48369614771，run number 1，head 4a1a303，conclusion success，整轮 68 秒，
+job test (3.11) 53 秒、test (3.12) 63 秒。
+
+结论：最慢 job 53 秒，对应 `timeout-minutes: 10`（600 秒）预算，余量约 91%，超时从未触发；
+`Install` 步骤在 CI 里真实执行（pip install -r requirements.txt，各 5 秒）。
+逐 job / 逐 step 的原始数据见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`
+（`source`: GitHub Actions API，`fetched_at`: 2026-12-11）。
+
+`scripts/ci_local.py` 是开发机上的同步骤回放，约 290–300 秒，大头是 `count_examples.py` 把属性套件按两个种子各跑一遍；
+**该数字只是本机回放，非 CI 依据**，验收以上面 Actions 的 run 为准。
 ## 4. 已知限制
 
 - 被测引擎是参考实现，不是生产代码：数据库、事务隔离、Redis 都以进程内锁与纯内存状态模拟，

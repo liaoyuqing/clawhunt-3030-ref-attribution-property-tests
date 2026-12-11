@@ -86,7 +86,14 @@ docs/evidence/          真实跑出来的证据
 测试只依赖门面方法，不依赖内部实现，所以替换后 `tests/property` 与 `tests/e2e` 可直接复跑。
 ## CI
 
-`.github/workflows/ci.yml` 在 Python 3.11 与 3.12 上分别跑属性测试、端到端测试、样例计数，
-并设置 `timeout-minutes: 10`。本机按同样步骤回放的总耗时见 `docs/evidence/ci-log.md`。
+`.github/workflows/ci.yml` 在 Python 3.11 与 3.12 上并行跑属性测试、端到端测试、样例计数，
+job 上设置 `timeout-minutes: 10`。`push` 到 main 即触发。
+
+真实运行记录（GitHub Actions，非本机模拟）：HEAD d16ab73 的 run #2 整轮 58 秒，
+job `test (3.11)` 53 秒、`test (3.12)` 51 秒，两者均 success，`Install` 步骤各 5 秒；
+详细 job/step 计时见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`。
+
+Actions 页面：https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions ——
+最近一次 `push` 触发的 run 即为当前 HEAD 的构建。
 
 配置与密钥只从环境变量读取；本工程不需要数据库，也不引入任何外部 SDK。

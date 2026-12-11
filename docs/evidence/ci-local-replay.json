@@ -1,0 +1,37 @@
+{
+  "kind": "local self-check on the development machine, not a CI run",
+  "measured_at": "2026-12-11T12:58:10",
+  "python": "3.11.9",
+  "install_step": "skipped locally, already installed",
+  "matrix": "sequential locally, two parallel jobs in CI",
+  "stages": [
+    {
+      "stage": "property tests P1..P5",
+      "seconds": 51.29,
+      "returncode": 0,
+      "tail": "PASSED tests/property/test_p2_reward_bounds.py::test_p2_non_negative_and_capped"
+    },
+    {
+      "stage": "end-to-end walkthrough",
+      "seconds": 3.23,
+      "returncode": 0,
+      "tail": "PASSED tests/e2e/test_e2e_settlement.py::test_e2e_referral_reward_settlement_chain"
+    },
+    {
+      "stage": "example counts evidence",
+      "seconds": 113.86,
+      "returncode": 0,
+      "tail": "}"
+    },
+    {
+      "stage": "job total vs timeout-minutes 10",
+      "seconds": 168.38,
+      "returncode": 0,
+      "tail": "under the 10 minute budget"
+    }
+  ],
+  "total_seconds": 168.38,
+  "budget_seconds": 600,
+  "under_budget": true,
+  "ci_evidence": "docs/evidence/ci-log.md"
+}
