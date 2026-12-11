@@ -1,0 +1,4 @@
+# file: E:\AI接单\Clawhunt\tools\_tmp\3030-src7\src\refattr\models.py
+# hypothesis_version: 6.170.27
+
+[180, 'accepted', 'active', 'approved', 'confirmed', 'disputed', 'draft', 'duplicate', 'expired', 'in_review', 'invalid', 'paid', 'pending', 'signed', 'submitted', 'void', 'withdrawn']

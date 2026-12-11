@@ -6,8 +6,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from .attribution import AttributionService
-from .concurrent import LiveConcurrentIngest
+from .concurrent import replay
 from .errors import EngineError
 from .models import (Adjustment, Application, ChannelPartner, Contract, Payment, Policy,
                      Referral, Refund)
@@ -24,8 +23,8 @@ class Engine:
         self.iam = IamStub()
         self.crm = CrmStub()
         self.bus = EventBusStub()
-        self.attribution = AttributionService()
-        self.ingest = LiveConcurrentIngest(self.attribution)
+        self._reports: list[Referral] = []
+        self._decided: dict[tuple[str, str, str], datetime] = {}
         self.reward_service = RewardService()
         self.ledger = Ledger()
         self.partners: dict[str, ChannelPartner] = {}
@@ -83,20 +82,24 @@ class Engine:
         r = Referral(self.org_id, self.site_id, f"rf-{self._seq:05d}", partner_id, customer_id,
                      reported_at, self._seq, source, evidence_state)
         self.referrals[r.referral_id] = r
-        self.ingest.ingest(r)
+        self._reports.append(r)
         self.bus.emit("referral.reported", referral_id=r.referral_id, partner_id=partner_id)
         return r
 
     def attribution_of(self, customer_id: str):
-        return self.ingest.final_state(self.org_id, self.site_id, customer_id)
+        """Frozen view of the attribution, recomputed from the reports on every call."""
+        view = replay(self._reports).for_customer(self.org_id, self.site_id, customer_id)
+        if not view.winner_id and not view.decisions:
+            return None
+        return view.decided(self._decided.get(view.key))
 
     def accept_attribution(self, token: str, customer_id: str, now: datetime):
         self.iam.authorize(token, self.org_id, self.site_id, "partner_ops")
         attr = self.attribution_of(customer_id)
         if attr is None or not attr.winner_id:
             raise EngineError("no valid referral to accept")
-        if attr.decided_at is None:
-            attr.decided_at = now
+        self._decided.setdefault(attr.key, now)
+        attr = attr.decided(now)
         self.bus.emit("referral.accepted", customer_id=customer_id, referral_id=attr.winner_id)
         return attr
 
@@ -121,7 +124,8 @@ class Engine:
                          payments: list, now: datetime):
         self.iam.authorize(token, self.org_id, self.site_id, "partner_ops")
         referral = self.referrals[referral_id]
-        if not referral.accepted:
+        view = self.attribution_of(referral.customer_id)
+        if view is None or view.winner_id != referral_id:
             raise EngineError(f"referral {referral_id} is not the accepted claim")
         partner = self.partners[referral.partner_id]
         reward = self.reward_service.calculate(self.org_id, self.site_id, partner.policy,

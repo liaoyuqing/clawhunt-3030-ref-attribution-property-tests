@@ -1,7 +1,7 @@
 # 测试报告 · S6-REF-020 归属与奖励计算的属性测试及端到端结算测试
 
 结论：17 条属性测试全部通过，每条测试在两个种子上各生成 250 个样例，合计 8500 个样例；
-端到端链路 1 条测试通过并逐步记录状态与整数分金额；真实 GitHub Actions 运行（run #2，HEAD d16ab73）整轮 58 秒、两个 job 51/53 秒，远在 10 分钟预算之内。
+端到端链路 1 条测试通过并逐步记录状态与整数分金额；契约用例 10 条、属性测试 17 条全部通过（共 28 passed）；真实 GitHub Actions 六次 run 全部 success，最慢 job 73 秒，远在 10 分钟预算之内。
 以下数字都来自本仓 `docs/evidence/` 下的真实运行记录。
 
 ## 1. 属性测试（对应验收标准 1）
@@ -55,38 +55,25 @@
 workflow `.github/workflows/ci.yml` 在 `ubuntu-latest` 上跑 `python-version: ['3.11', '3.12']` 矩阵，
 两个 job 并行，`timeout-minutes: 10`。
 
-**Run #2**（当前 HEAD d16ab73）
+| run | id | head | 整轮 | job 3.11 | job 3.12 | 结论 |
+| --- | --- | --- | --- | --- | --- | --- |
+| #6 | 48722521698 | 369e7f1 | 70 秒 | 58 秒 | 67 秒 | success |
+| #5 | 48721450092 | 9c5ff22 | 76 秒 | 64 秒 | 73 秒 | success |
+| #4 | 48719831232 | 7290abb | 64 秒 | 60 秒 | 59 秒 | success |
+| #3 | 48718107541 | 477df68 | 78 秒 | 51 秒 | 73 秒 | success |
+| #2 | 48375021430 | d16ab73 | 58 秒 | 53 秒 | 51 秒 | success |
+| #1 | 48369614771 | 4a1a303 | 68 秒 | 53 秒 | 63 秒 | success |
 
-| 项 | 值 |
-| --- | --- |
-| run id | 48375021430 |
-| run number | 2 |
-| event | push |
-| head sha | d16ab73 |
-| conclusion | success |
-| 整轮耗时 | 58 秒 |
-| 页面 | https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48375021430 |
+run #6 逐 step：job `test (3.11)` Install 6 秒、Property tests 14 秒、Evidence 23 秒；
+job `test (3.12)` Install 6 秒、Property tests 19 秒、Evidence 33 秒。
 
-| job | 结论 | 起止（UTC） | 耗时 |
-| --- | --- | --- | --- |
-| test (3.11) | success | 18:32:21 → 18:33:14 | 53 秒 |
-| test (3.12) | success | 18:32:21 → 18:33:12 | 51 秒 |
+结论：六次 run 全部 success；最慢 job 73 秒对应 600 秒预算，余量约 88%，超时从未触发；
+`Install` 步骤在 CI 里真实执行（pip install -r requirements.txt，5 至 8 秒）。
+逐 job / 逐 step 原始数据见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`
+（`source`: GitHub Actions API，`fetched_at`: 2026-12-11）。本文件所在提交自身的 run 见交付正文。
 
-run #2 的 job `test (3.12)` 步骤耗时：Set up job 1s、checkout 1s、setup-python 1s、**Install 5s**、
-Property tests 14s、End-to-end 0s、Evidence 26s、Upload evidence 1s、Post steps 0s。
-job `test (3.11)`：Set up job 1s、checkout 1s、setup-python 3s、**Install 5s**、Property tests 15s、
-End-to-end 0s、Evidence 25s、Upload evidence 1s、Post steps 0–1s。
-
-**Run #1**：id 48369614771，run number 1，head 4a1a303，conclusion success，整轮 68 秒，
-job test (3.11) 53 秒、test (3.12) 63 秒。
-
-结论：最慢 job 53 秒，对应 `timeout-minutes: 10`（600 秒）预算，余量约 91%，超时从未触发；
-`Install` 步骤在 CI 里真实执行（pip install -r requirements.txt，各 5 秒）。
-逐 job / 逐 step 的原始数据见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`
-（`source`: GitHub Actions API，`fetched_at`: 2026-12-11）。
-
-`scripts/ci_local.py` 是开发机上的同步骤回放，约 290–300 秒，大头是 `count_examples.py` 把属性套件按两个种子各跑一遍；
-**该数字只是本机回放，非 CI 依据**，验收以上面 Actions 的 run 为准。
+`scripts/ci_local.py` 是开发机上的同步骤回放（约 168 秒），**不是 CI 依据**，只写入
+`docs/evidence/ci-local-replay.md|json`。
 ## 4. 已知限制
 
 - 被测引擎是参考实现，不是生产代码：数据库、事务隔离、Redis 都以进程内锁与纯内存状态模拟，

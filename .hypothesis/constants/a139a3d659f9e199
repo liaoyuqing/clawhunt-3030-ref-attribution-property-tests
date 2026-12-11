@@ -1,0 +1,4 @@
+# file: E:\AI接单\Clawhunt\tools\_tmp\3030-src7\src\refattr\engine.py
+# hypothesis_version: 6.170.27
+
+[2026, 'active', 'adjustment.approved', 'api', 'application.reviewed', 'approved', 'contract.signed', 'finance', 'org-demo', 'partner', 'partner.registered', 'partner_ops', 'payment.posted', 'referral.accepted', 'referral.reported', 'rejected', 'reward.calculated', 'reward.clawed_back', 'signed', 'site-demo', 'submitted']

@@ -5,14 +5,14 @@
       "returncode": 0,
       "output_lines": 36,
       "mark_lines": 17,
-      "started": "2026-12-11T12:56:16"
+      "started": "2026-12-11T13:59:31"
     },
     {
       "seed": 23,
       "returncode": 0,
       "output_lines": 36,
       "mark_lines": 17,
-      "started": "2026-12-11T12:57:15"
+      "started": "2026-12-11T14:00:19"
     }
   ],
   "settings": {
@@ -29,8 +29,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.784,
-        "23": 1.291
+        "11": 0.572,
+        "23": 0.605
       },
       "examples_per_run": [
         250,
@@ -41,7 +41,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 2.075
+      "seconds_total": 1.177
     },
     {
       "property": "P1",
@@ -51,8 +51,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.986,
-        "23": 0.97
+        "11": 0.634,
+        "23": 0.606
       },
       "examples_per_run": [
         250,
@@ -63,7 +63,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 1.956
+      "seconds_total": 1.24
     },
     {
       "property": "P1",
@@ -73,8 +73,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.809,
-        "23": 1.44
+        "11": 0.747,
+        "23": 0.73
       },
       "examples_per_run": [
         250,
@@ -85,7 +85,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 2.249
+      "seconds_total": 1.477
     },
     {
       "property": "P2",
@@ -95,8 +95,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.266,
-        "23": 0.283
+        "11": 0.38,
+        "23": 0.254
       },
       "examples_per_run": [
         250,
@@ -107,7 +107,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 0.549
+      "seconds_total": 0.634
     },
     {
       "property": "P2",
@@ -117,8 +117,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.353,
-        "23": 0.26
+        "11": 0.252,
+        "23": 0.431
       },
       "examples_per_run": [
         250,
@@ -129,7 +129,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 0.613
+      "seconds_total": 0.683
     },
     {
       "property": "P2",
@@ -139,8 +139,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.273,
-        "23": 0.29
+        "11": 0.815,
+        "23": 0.265
       },
       "examples_per_run": [
         250,
@@ -151,7 +151,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 0.563
+      "seconds_total": 1.08
     },
     {
       "property": "P2",
@@ -161,139 +161,7 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.3,
-        "23": 0.412
-      },
-      "examples_per_run": [
-        250,
-        250
-      ],
-      "examples_total": 500,
-      "min_examples_per_run": 250,
-      "statuses": [
-        "passed"
-      ],
-      "seconds_total": 0.712
-    },
-    {
-      "property": "P3",
-      "test": "test_p3_independent_engines_agree",
-      "examples": {
-        "11": 250,
-        "23": 250
-      },
-      "seconds": {
-        "11": 0.29,
-        "23": 0.284
-      },
-      "examples_per_run": [
-        250,
-        250
-      ],
-      "examples_total": 500,
-      "min_examples_per_run": 250,
-      "statuses": [
-        "passed"
-      ],
-      "seconds_total": 0.574
-    },
-    {
-      "property": "P3",
-      "test": "test_p3_matches_subprocess",
-      "examples": {
-        "11": 250,
-        "23": 250
-      },
-      "seconds": {
-        "11": 47.612,
-        "23": 42.032
-      },
-      "examples_per_run": [
-        250,
-        250
-      ],
-      "examples_total": 500,
-      "min_examples_per_run": 250,
-      "statuses": [
-        "passed"
-      ],
-      "seconds_total": 89.644
-    },
-    {
-      "property": "P3",
-      "test": "test_p3_repeatable",
-      "examples": {
-        "11": 250,
-        "23": 250
-      },
-      "seconds": {
-        "11": 0.287,
-        "23": 0.245
-      },
-      "examples_per_run": [
-        250,
-        250
-      ],
-      "examples_total": 500,
-      "min_examples_per_run": 250,
-      "statuses": [
-        "passed"
-      ],
-      "seconds_total": 0.532
-    },
-    {
-      "property": "P4",
-      "test": "test_p4_accumulated_bounded",
-      "examples": {
-        "11": 250,
-        "23": 250
-      },
-      "seconds": {
-        "11": 0.377,
-        "23": 0.464
-      },
-      "examples_per_run": [
-        250,
-        250
-      ],
-      "examples_total": 500,
-      "min_examples_per_run": 250,
-      "statuses": [
-        "passed"
-      ],
-      "seconds_total": 0.841
-    },
-    {
-      "property": "P4",
-      "test": "test_p4_full_refund_zeroes_out",
-      "examples": {
-        "11": 250,
-        "23": 250
-      },
-      "seconds": {
-        "11": 0.231,
-        "23": 0.242
-      },
-      "examples_per_run": [
-        250,
-        250
-      ],
-      "examples_total": 500,
-      "min_examples_per_run": 250,
-      "statuses": [
-        "passed"
-      ],
-      "seconds_total": 0.473
-    },
-    {
-      "property": "P4",
-      "test": "test_p4_refund_before_payment_claws_nothing",
-      "examples": {
-        "11": 250,
-        "23": 250
-      },
-      "seconds": {
-        "11": 0.281,
+        "11": 0.251,
         "23": 0.264
       },
       "examples_per_run": [
@@ -305,7 +173,139 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 0.545
+      "seconds_total": 0.515
+    },
+    {
+      "property": "P3",
+      "test": "test_p3_independent_engines_agree",
+      "examples": {
+        "11": 250,
+        "23": 250
+      },
+      "seconds": {
+        "11": 0.271,
+        "23": 0.209
+      },
+      "examples_per_run": [
+        250,
+        250
+      ],
+      "examples_total": 500,
+      "min_examples_per_run": 250,
+      "statuses": [
+        "passed"
+      ],
+      "seconds_total": 0.48
+    },
+    {
+      "property": "P3",
+      "test": "test_p3_matches_subprocess",
+      "examples": {
+        "11": 250,
+        "23": 250
+      },
+      "seconds": {
+        "11": 38.668,
+        "23": 38.692
+      },
+      "examples_per_run": [
+        250,
+        250
+      ],
+      "examples_total": 500,
+      "min_examples_per_run": 250,
+      "statuses": [
+        "passed"
+      ],
+      "seconds_total": 77.36
+    },
+    {
+      "property": "P3",
+      "test": "test_p3_repeatable",
+      "examples": {
+        "11": 250,
+        "23": 250
+      },
+      "seconds": {
+        "11": 0.254,
+        "23": 0.269
+      },
+      "examples_per_run": [
+        250,
+        250
+      ],
+      "examples_total": 500,
+      "min_examples_per_run": 250,
+      "statuses": [
+        "passed"
+      ],
+      "seconds_total": 0.523
+    },
+    {
+      "property": "P4",
+      "test": "test_p4_accumulated_bounded",
+      "examples": {
+        "11": 250,
+        "23": 250
+      },
+      "seconds": {
+        "11": 0.421,
+        "23": 0.411
+      },
+      "examples_per_run": [
+        250,
+        250
+      ],
+      "examples_total": 500,
+      "min_examples_per_run": 250,
+      "statuses": [
+        "passed"
+      ],
+      "seconds_total": 0.832
+    },
+    {
+      "property": "P4",
+      "test": "test_p4_full_refund_zeroes_out",
+      "examples": {
+        "11": 250,
+        "23": 250
+      },
+      "seconds": {
+        "11": 0.445,
+        "23": 0.224
+      },
+      "examples_per_run": [
+        250,
+        250
+      ],
+      "examples_total": 500,
+      "min_examples_per_run": 250,
+      "statuses": [
+        "passed"
+      ],
+      "seconds_total": 0.669
+    },
+    {
+      "property": "P4",
+      "test": "test_p4_refund_before_payment_claws_nothing",
+      "examples": {
+        "11": 250,
+        "23": 250
+      },
+      "seconds": {
+        "11": 0.281,
+        "23": 0.272
+      },
+      "examples_per_run": [
+        250,
+        250
+      ],
+      "examples_total": 500,
+      "min_examples_per_run": 250,
+      "statuses": [
+        "passed"
+      ],
+      "seconds_total": 0.553
     },
     {
       "property": "P4",
@@ -315,8 +315,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.35,
-        "23": 0.246
+        "11": 0.245,
+        "23": 0.477
       },
       "examples_per_run": [
         250,
@@ -327,7 +327,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 0.596
+      "seconds_total": 0.722
     },
     {
       "property": "P5",
@@ -337,8 +337,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.935,
-        "23": 0.794
+        "11": 0.455,
+        "23": 1.333
       },
       "examples_per_run": [
         250,
@@ -349,7 +349,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 1.729
+      "seconds_total": 1.788
     },
     {
       "property": "P5",
@@ -359,8 +359,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.203,
-        "23": 0.211
+        "11": 0.146,
+        "23": 0.212
       },
       "examples_per_run": [
         250,
@@ -371,7 +371,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 0.414
+      "seconds_total": 0.358
     },
     {
       "property": "P5",
@@ -381,8 +381,8 @@
         "23": 250
       },
       "seconds": {
-        "11": 0.46,
-        "23": 0.682
+        "11": 0.32,
+        "23": 0.48
       },
       "examples_per_run": [
         250,
@@ -393,7 +393,7 @@
       "statuses": [
         "passed"
       ],
-      "seconds_total": 1.142
+      "seconds_total": 0.8
     }
   ],
   "per_property": [
@@ -402,35 +402,35 @@
       "tests": 3,
       "examples": 1500,
       "min_examples_per_run": 250,
-      "seconds": 6.28
+      "seconds": 3.894
     },
     {
       "property": "P2",
       "tests": 4,
       "examples": 2000,
       "min_examples_per_run": 250,
-      "seconds": 2.437
+      "seconds": 2.912
     },
     {
       "property": "P3",
       "tests": 3,
       "examples": 1500,
       "min_examples_per_run": 250,
-      "seconds": 90.75
+      "seconds": 78.363
     },
     {
       "property": "P4",
       "tests": 4,
       "examples": 2000,
       "min_examples_per_run": 250,
-      "seconds": 2.455
+      "seconds": 2.776
     },
     {
       "property": "P5",
       "tests": 3,
       "examples": 1500,
       "min_examples_per_run": 250,
-      "seconds": 3.285
+      "seconds": 2.946
     }
   ],
   "total_examples": 8500,

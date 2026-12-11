@@ -25,11 +25,11 @@ Each test is replayed with seeds 11 and 23.
 
 | property | tests | total examples | min per run | seconds |
 | --- | --- | --- | --- | --- |
-| P1 | 3 | 1500 | 250 | 6.28 |
-| P2 | 4 | 2000 | 250 | 2.437 |
-| P3 | 3 | 1500 | 250 | 90.75 |
-| P4 | 4 | 2000 | 250 | 2.455 |
-| P5 | 3 | 1500 | 250 | 3.285 |
+| P1 | 3 | 1500 | 250 | 3.894 |
+| P2 | 4 | 2000 | 250 | 2.912 |
+| P3 | 3 | 1500 | 250 | 78.363 |
+| P4 | 4 | 2000 | 250 | 2.776 |
+| P5 | 3 | 1500 | 250 | 2.946 |
 
 total examples across the two replays: 8500
 every test at least 200 examples per run: True

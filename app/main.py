@@ -61,7 +61,7 @@ def report(org_id: str, site_id: str, body: ReportIn) -> dict:
     attr = eng.attribution_of(body.customer_id)
     return {"referral_id": r.referral_id, "state": r.state,
             "winner_id": attr.winner_id if attr else None,
-            "accepted_count": eng.attribution.accepted_count(org_id, site_id, body.customer_id)}
+            "accepted_count": 1 if attr and attr.winner_id else 0}
 
 
 @app.get("/orgs/{org_id}/sites/{site_id}/attribution/{customer_id}")

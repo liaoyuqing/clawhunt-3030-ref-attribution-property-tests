@@ -1,32 +1,67 @@
-"""Referral attribution: at most one accepted claim, and it is the earliest valid one.
+"""Referral attribution as a pure function of the report bag.
 
 Rules (module scope, S6-REF-020):
-  * reports may arrive in any order and concurrently; attribution never depends on arrival order;
+  * reports may arrive in any order; attribution never depends on arrival order;
   * among *valid* reports (evidence not invalid/withdrawn, not expired) for the same
-    (org, site, customer) exactly one becomes accepted;
+    (org, site, customer) exactly one becomes the accepted claim;
   * the accepted report is the one with the earliest reported_at; ties broken by the
     lowest arrival sequence, then the lexical referral_id so the result is deterministic;
-  * a re-report by the same partner is a duplicate of its own claim, not a competing one.
+  * a re-report by the same partner is a duplicate of that partner own claim.
+
+Nothing in this module mutates: `resolve_one` returns a frozen AttributionView, and
+`resolve_all` maps a bag of reports to one frozen view per customer.
 """
 from __future__ import annotations
 
-import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Iterable, Optional
 
 from .models import Referral
 
+Key = tuple[str, str, str]
 
-@dataclass
-class Attribution:
+ACCEPTED = "accepted"
+DUPLICATE = "duplicate"
+SUPERSEDED = "superseded"
+INVALID = "invalid_or_expired"
+NO_VALID = "no_valid_report"
+
+
+@dataclass(frozen=True)
+class AttributionView:
+    """Frozen outcome for one (org, site, customer): who won and why the rest lost."""
     org_id: str
     site_id: str
     customer_id: str
-    winner_id: str
-    decided_at: Optional[datetime] = None
+    winner_id: str = ""
     accepted_partner: str = ""
-    rejected: dict[str, str] = field(default_factory=dict)   # referral_id -> reason
+    decided_at: Optional[datetime] = None
+    decisions: tuple[tuple[str, str], ...] = ()   # sorted (referral_id, reason)
+
+    @property
+    def key(self) -> Key:
+        return (self.org_id, self.site_id, self.customer_id)
+
+    @property
+    def accepted_count(self) -> int:
+        return 1 if self.winner_id else 0
+
+    @property
+    def rejected(self) -> dict[str, str]:
+        return {rid: reason for rid, reason in self.decisions}
+
+    def reason_for(self, referral_id: str) -> Optional[str]:
+        for rid, reason in self.decisions:
+            if rid == referral_id:
+                return reason
+        return None
+
+    def decided(self, ts: Optional[datetime]) -> "AttributionView":
+        """New view with the acceptance timestamp; the input view is left untouched."""
+        if ts is None or self.decided_at is not None:
+            return self
+        return replace(self, decided_at=ts)
 
 
 def is_valid(referral: Referral) -> bool:
@@ -42,112 +77,32 @@ def rank_key(referral: Referral):
     return (referral.reported_at, referral.seq, referral.referral_id)
 
 
-class AttributionService:
-    def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._attributions: dict[tuple[str, str, str], Attribution] = {}
-
-    def key(self, referral: Referral) -> tuple[str, str, str]:
-        return (referral.org_id, referral.site_id, referral.customer_id)
-
-    def resolve_all(self, referrals: Iterable[Referral], decided_at: Optional[datetime] = None) -> list[Attribution]:
-        """Recompute every customer's attribution; returns one Attribution per customer."""
-        with self._lock:
-            groups: dict[tuple[str, str, str], list[Referral]] = {}
-            for r in referrals:
-                groups.setdefault(self.key(r), []).append(r)
-            out: list[Attribution] = []
-            for k, group in groups.items():
-                attr = self._resolve_one(k, group)
-                self._attributions[k] = attr
-                for r in group:
-                    self._apply_state(r, attr)
-                if decided_at is not None and attr.winner_id and attr.decided_at is None:
-                    attr.decided_at = decided_at
-                out.append(attr)
-            return out
-
-    def resolve(self, referrals: Iterable[Referral], decided_at: Optional[datetime] = None) -> Optional[Attribution]:
-        """Recompute attribution for each customer from the full set of live reports."""
-        with self._lock:
-            groups: dict[tuple[str, str, str], list[Referral]] = {}
-            for r in referrals:
-                groups.setdefault(self.key(r), []).append(r)
-            touched: list[Attribution] = []
-            for k, group in groups.items():
-                attr = self._resolve_one(k, group)
-                self._attributions[k] = attr
-                for r in group:
-                    self._apply_state(r, attr)
-                touched.append(attr)
-            if decided_at is not None:
-                for a in touched:
-                    if a.decided_at is None:
-                        a.decided_at = decided_at
-            return touched[0] if len(touched) == 1 else None
-
-    def _resolve_one(self, k, group: list[Referral]) -> Attribution:
-        valid = sorted((r for r in group if is_valid(r)), key=rank_key)
-        attr = Attribution(k[0], k[1], k[2], winner_id="", accepted_partner="")
-        if not valid:
-            for r in group:
-                attr.rejected[r.referral_id] = "no_valid_report"
-            return attr
-        win = valid[0]
-        attr.winner_id = win.referral_id
-        attr.accepted_partner = win.partner_id
-        for r in valid[1:]:
-            attr.rejected[r.referral_id] = "duplicate" if r.partner_id == win.partner_id else "superseded"
-        for r in group:
-            if not is_valid(r):
-                attr.rejected[r.referral_id] = "invalid_or_expired"
-        return attr
-
-    @staticmethod
-    def _apply_state(r: Referral, attr: Attribution) -> None:
-        if r.referral_id == attr.winner_id:
-            r.state = "accepted"
-            r.accepted = True
-        elif r.state not in ("invalid", "withdrawn", "expired"):
-            reason = attr.rejected.get(r.referral_id, "duplicate")
-            r.state = "duplicate" if reason in ("duplicate", "superseded", "no_valid_report") else "invalid"
-            r.accepted = False
-
-    def get(self, org_id: str, site_id: str, customer_id: str) -> Optional[Attribution]:
-        return self._attributions.get((org_id, site_id, customer_id))
-
-    def accepted_count(self, org_id: str, site_id: str, customer_id: str) -> int:
-        attr = self.get(org_id, site_id, customer_id)
-        return 1 if attr and attr.winner_id else 0
+def resolve_one(key: Key, group: Iterable[Referral],
+                decided_at: Optional[datetime] = None) -> AttributionView:
+    """Attribution for one customer, computed from the whole bag of its reports."""
+    org_id, site_id, customer_id = key
+    rows = list(group)
+    valid = sorted((r for r in rows if is_valid(r)), key=rank_key)
+    decisions: dict[str, str] = {}
+    if not valid:
+        for r in rows:
+            decisions[r.referral_id] = NO_VALID
+        return AttributionView(org_id, site_id, customer_id, "", "", decided_at,
+                               tuple(sorted(decisions.items())))
+    winner = valid[0]
+    for r in valid[1:]:
+        decisions[r.referral_id] = DUPLICATE if r.partner_id == winner.partner_id else SUPERSEDED
+    for r in rows:
+        if not is_valid(r):
+            decisions[r.referral_id] = INVALID
+    return AttributionView(org_id, site_id, customer_id, winner.referral_id,
+                           winner.partner_id, decided_at, tuple(sorted(decisions.items())))
 
 
-class ConcurrentIngest:
-    """Ingest with a per-customer critical section, mimicking the DB unique index.
-
-    Two threads reporting the same customer serialise on the same lock; the outcome is
-    identical to the sequential replay because the winner is chosen by rank, not arrival.
-    """
-
-    def __init__(self, service: AttributionService) -> None:
-        self.service = service
-        self._keys: dict[tuple[str, str, str], threading.Lock] = {}
-        self._guard = threading.Lock()
-
-    def _lock_for(self, k):
-        with self._guard:
-            return self._keys.setdefault(k, threading.Lock())
-
-    def ingest_all(self, referrals: list[Referral]) -> None:
-        ordered = sorted(referrals, key=lambda r: (r.partner_id, r.referral_id))
-        threads = []
-        for r in ordered:
-            t = threading.Thread(target=self._ingest_one, args=(r,))
-            threads.append(t)
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
-
-    def _ingest_one(self, r: Referral) -> None:
-        with self._lock_for(self.service.key(r)):
-            self.service.resolve([r])
+def resolve_all(reports: Iterable[Referral],
+                decided_at: Optional[datetime] = None) -> tuple[AttributionView, ...]:
+    """One frozen view per customer, in a stable order."""
+    groups: dict[Key, list[Referral]] = {}
+    for r in reports:
+        groups.setdefault((r.org_id, r.site_id, r.customer_id), []).append(r)
+    return tuple(resolve_one(k, g, decided_at) for k, g in sorted(groups.items()))

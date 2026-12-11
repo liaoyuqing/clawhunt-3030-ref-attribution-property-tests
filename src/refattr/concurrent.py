@@ -1,56 +1,57 @@
-"""Concurrent ingest that keeps a live, shared view of the referrals (see attribution.py)."""
+"""Deterministic replay of report sequences (no lock, no thread, no shared container).
+
+Attribution is a pure function of the reports it is given, so "concurrent ingestion"
+is exactly the set of interleavings of the same operation sequence: hypothesis draws
+the order, the replay folds it, and every interleaving must land on the same view.
+"""
 from __future__ import annotations
 
-import threading
+from dataclasses import dataclass
+from typing import Iterable, Sequence
 
-from .attribution import Attribution
+from .attribution import AttributionView, Key, resolve_one
 from .models import Referral
 
 
-class LiveConcurrentIngest:
-    """All workers share one live list and re-run attribution inside a per-customer lock.
+def key_of(referral: Referral) -> Key:
+    return (referral.org_id, referral.site_id, referral.customer_id)
 
-    This models the production transaction: SELECT ... FOR UPDATE on the customer row,
-    then recompute the winner from every live report, then commit. The live view is kept
-    for the tests and the API so `accepted_at_end` is observable at any moment.
+
+@dataclass(frozen=True)
+class Replay:
+    """Final views of one replay, one entry per customer touched by the sequence."""
+    views: tuple[AttributionView, ...] = ()
+
+    def for_customer(self, org_id: str, site_id: str, customer_id: str) -> AttributionView:
+        for view in self.views:
+            if view.key == (org_id, site_id, customer_id):
+                return view
+        return AttributionView(org_id, site_id, customer_id)
+
+    @property
+    def winner_ids(self) -> tuple[str, ...]:
+        return tuple(v.winner_id for v in self.views if v.winner_id)
+
+
+def replay(ops: Sequence[Referral]) -> Replay:
+    """Fold an operation sequence into its final attribution, order-independently."""
+    bags: dict[Key, list[Referral]] = {}
+    for r in ops:
+        bags.setdefault(key_of(r), []).append(r)
+    return Replay(tuple(resolve_one(k, bag) for k, bag in sorted(bags.items())))
+
+
+def replay_prefix(ops: Iterable[Referral], key: Key) -> tuple[AttributionView, ...]:
+    """Successive views for one customer, one entry after each report of that customer.
+
+    A caller that interleaves reports from several customers still sees the same last
+    element as `replay(ops).for_customer(*key)`, because the fold only depends on the set.
     """
-
-    def __init__(self, service) -> None:
-        self.service = service
-        self.live: list[Referral] = []
-        self._state = threading.Lock()
-        self._guard = threading.Lock()
-        self._keys: dict[tuple[str, str, str], threading.Lock] = {}
-
-    def _lock_for(self, k):
-        with self._guard:
-            return self._keys.setdefault(k, threading.Lock())
-
-    def ingest(self, referral: Referral) -> Attribution:
-        k = self.service.key(referral)
-        with self._lock_for(k):
-            with self._state:
-                self.live.append(referral)
-                snapshot = list(self.live)
-            self.service.resolve_all(snapshot)
-            return self.service.get(*k) or Attribution(k[0], k[1], k[2], "")
-
-    def ingest_all(self, referrals: list[Referral]) -> list[Attribution]:
-        order = sorted(referrals, key=lambda r: (r.partner_id, r.referral_id))
-        out: list[Attribution | None] = [None] * len(order)
-        threads = []
-        for i, r in enumerate(order):
-            def work(i=i, r=r):
-                out[i] = self.ingest(r)
-            threads.append(threading.Thread(target=work))
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
-        return [a for a in out if a is not None]
-
-    def final_state(self, org_id: str, site_id: str, customer_id: str) -> Attribution:
-        with self._state:
-            snapshot = list(self.live)
-        self.service.resolve_all(snapshot)
-        return self.service.get(org_id, site_id, customer_id)
+    views: list[AttributionView] = []
+    bag: list[Referral] = []
+    for r in ops:
+        if key_of(r) != key:
+            continue
+        bag.append(r)
+        views.append(resolve_one(key, bag))
+    return tuple(views)

@@ -1,6 +1,7 @@
 # clawhunt-3030 · 会员空间平台 · 归属与奖励计算的属性测试及端到端结算测试
 
-对应工单 S6-REF-020（渠道与转介绍结算模块）。本仓是**测试工程 + 被测计算模块的可运行参考实现**：
+对应工单 S6-REF-020（渠道与转介绍结算模块）。本仓是**测试工程 + 被测对象（SUT）的桩实现**：17 条属性断言与 10 条契约用例都只依赖
+`src/refattr/protocol.py` 定义的四个纯函数，桩只是让断言今天就能跑：
 hypothesis 属性测试覆盖归属、奖励上限、确定性、冲回上界、多期结算守恒五条性质，pytest 端到端测试
 跑通「渠道方申请 → 审核 → 报备 → 归属受理 → 签约回款 → 奖励计算 → 月度结算单 → 收款方确认 →
 财务审批 → 登记付款 → 退款冲回 → 下期抵扣」，外部模块 S2-IAM / S2-CRM 全部用桩。
@@ -14,7 +15,7 @@ pip install -r requirements.txt
 python -m pytest tests/property -q      # P1..P5 属性测试
 python -m pytest tests/e2e -q           # 端到端结算链路
 python scripts/count_examples.py        # 每条属性实际跑了多少样例
-python scripts/ci_local.py              # 按 CI 步骤逐段计时，写 docs/evidence/ci-log.md
+python scripts/ci_local.py              # 开发机自查回放，写 docs/evidence/ci-local-replay.md（非 CI 依据）
 ```
 
 Python 3.11+。运行完毕证据写到 `docs/evidence/`：
@@ -58,7 +59,10 @@ Python 3.11+。运行完毕证据写到 `docs/evidence/`：
 src/refattr/            被测引擎：attribution 归属、rewards 奖励与冲回、settlement 月度结算、engine 门面
 src/refattr/stubs/      S2-IAM / S2-CRM / 事件总线接口桩
 app/main.py             FastAPI 门面（可选，测试不依赖）
+src/refattr/protocol.py 被测接口：accept_winner / compute_reward / clawback / settle 四个纯函数
+src/refattr/sut.py      SUT 桩：四个纯函数对参考规则的委托，无可变状态
 tests/property/         P1..P5 属性测试与共享策略
+tests/contract/         契约用例（只依赖 protocol.py，换实现不改文件）
 tests/e2e/              端到端结算链路
 scripts/                count_examples.py（样例计数）、ci_local.py（按 CI 步骤计时）
 .github/workflows/ci.yml CI 配置片段
@@ -75,7 +79,7 @@ docs/evidence/          真实跑出来的证据
 
 ## 替换点
 
-`src/refattr` 是可替换的**参考实现**，不是需求定义本身。接入真实系统时只改三处：
+`src/refattr` 是可替换的**被测桩（SUT stub）**，不是需求定义本身。接入真实系统时只改三处：
 
 | 位置 | 作用 | 替换方式 |
 | --- | --- | --- |
@@ -84,6 +88,18 @@ docs/evidence/          真实跑出来的证据
 | `src/refattr/settlement.py` | 月度结算：期初抵扣、行归属、状态推进、守恒计数 | 换成持久的结算单表与行表，同一套口径 |
 
 测试只依赖门面方法，不依赖内部实现，所以替换后 `tests/property` 与 `tests/e2e` 可直接复跑。
+## 替换步骤（把桩换成真实模块）
+
+1. 实现 `src/refattr/protocol.py` 里的四个纯函数：`accept_winner(reports) -> AttributionView`、
+   `compute_reward(policy, base_fen) -> RewardAmount`、`clawback(reward_fen, payment_fen, refund_fen) -> int`、
+   `settle(partner_id, period, rewards, adjustments, clawbacks) -> StatementView`。
+   四个函数都是「状态入参、新状态返回」，不写实例字段、不加锁、不做缓存。
+2. 把 `src/refattr/engine.py` 的门面（申请、审核、报备、签约、回款、冲回、结算单状态机）指向这份实现。
+3. 跑 `python -m pytest tests`：`tests/contract`（10 条契约用例）与 `tests/property`（17 条属性测试）**零改动**直接复跑。
+
+`tests/contract/test_adapter_contract.py` 里只出现 `protocol.AttributionEngine`，具体实现在 fixture 里注入；
+换实现只改 fixture 一行。
+
 ## CI
 
 `.github/workflows/ci.yml` 在 Python 3.11 与 3.12 上并行跑属性测试、端到端测试、样例计数，

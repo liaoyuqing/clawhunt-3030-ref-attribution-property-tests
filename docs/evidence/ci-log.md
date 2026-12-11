@@ -101,10 +101,21 @@ started 18:32:21Z, completed 18:33:14Z, **53 s**.
 | test (3.11) | 148537928701 | 18:05:44Z | 18:06:37Z | 53 | success |
 | test (3.12) | 148537925915 | 18:05:44Z | 18:06:47Z | 63 | success |
 
+## Later runs (same workflow, later commits)
+
+| run | id | head | whole run | job 3.11 | job 3.12 | conclusion |
+| --- | --- | --- | --- | --- | --- | --- |
+| #6 | 48722521698 | 369e7f1 | 70 s | 58 s | 67 s | success |
+| #5 | 48721450092 | 9c5ff22 | 76 s | 64 s | 73 s | success |
+| #4 | 48719831232 | 7290abb | 64 s | 60 s | 59 s | success |
+
+Run #6 is the newest of the three: Install 6 s on both jobs, Property tests 14 s / 19 s,
+Evidence 23 s / 33 s. Slowest job across all six runs is 73 s against the 600 s budget.
+
 ## Which run to look at
 
-Every push to `main` triggers one new run and increments `run_number`. Runs #3, #2 and #1 are recorded
-above for commits 477df68, d16ab73 and 4a1a303; run #2 carries the full per-step table.
+Every push to `main` triggers one new run and increments `run_number`. Runs #1 to #6 are recorded above for commits 4a1a303, d16ab73, 477df68, 7290abb, 9c5ff22 and 369e7f1;
+run #2 and run #3 carry the full per-step tables.
 This file records the runs that came before the commit that contains it. The run of that commit
 itself is quoted in the delivery write-up, and the newest run on the Actions tab always belongs to
 the current HEAD of `main`.

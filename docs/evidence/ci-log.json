@@ -21,6 +21,114 @@
   "timeout_triggered": false,
   "runs": [
     {
+      "run_id": 48722521698,
+      "run_number": 6,
+      "event": "push",
+      "head_sha_short": "369e7f1",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T05:41:09Z",
+      "updated_at": "2026-12-11T05:42:19Z",
+      "wall_clock_seconds": 70,
+      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48722521698",
+      "jobs": [
+        {
+          "name": "test (3.11)",
+          "seconds": 58,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Install",
+              "seconds": 6
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "seconds": 67,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Install",
+              "seconds": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 48721450092,
+      "run_number": 5,
+      "event": "push",
+      "head_sha_short": "9c5ff22",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T05:32:34Z",
+      "updated_at": "2026-12-11T05:33:50Z",
+      "wall_clock_seconds": 76,
+      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48721450092",
+      "jobs": [
+        {
+          "name": "test (3.11)",
+          "seconds": 64,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Install",
+              "seconds": 6
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "seconds": 73,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Install",
+              "seconds": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": 48719831232,
+      "run_number": 4,
+      "event": "push",
+      "head_sha_short": "7290abb",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T05:19:42Z",
+      "updated_at": "2026-12-11T05:20:46Z",
+      "wall_clock_seconds": 64,
+      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48719831232",
+      "jobs": [
+        {
+          "name": "test (3.11)",
+          "seconds": 60,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Install",
+              "seconds": 8
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "seconds": 59,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Install",
+              "seconds": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
       "run_id": 48718107541,
       "run_number": 3,
       "event": "push",
@@ -474,11 +582,9 @@
     }
   ],
   "conclusions": [
-    "run #3 head 477df68: whole run 78 s, jobs 51 s (3.11) and 73 s (3.12), both success",
-    "run #2 head d16ab73: whole run 58 s, jobs 51 s (3.12) and 53 s (3.11), both success",
-    "the Install step executes in CI (pip install -r requirements.txt), 6-7 s on run #3 and 5 s on run #2",
-    "slowest job across all runs is 73 s against a 600 s timeout-minutes budget, so the timeout never triggers",
-    "run #1 head 4a1a303: whole run 68 s, jobs 53 s (3.11) and 63 s (3.12), both success",
-    "step seconds are derived from the per-step started_at / completed_at reported by the API, sub-second steps show 0"
+    "runs #1 to #6 all completed with conclusion success on both matrix entries",
+    "slowest job across all runs is 73 s (run #3, 3.12; also run #5, 3.12) against a 600 s timeout-minutes budget",
+    "the Install step executes in CI on every run, 5-8 s per job",
+    "the run of the commit that contains this file is quoted in the delivery write-up"
   ]
 }

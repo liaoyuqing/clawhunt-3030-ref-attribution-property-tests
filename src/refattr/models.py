@@ -82,7 +82,6 @@ class Referral:
     source: str                     # form | qr | api | crm_sync | excel
     evidence_state: str = "submitted"   # submitted | verified | invalid | withdrawn
     state: str = "submitted"
-    accepted: bool = False
 
 
 @dataclass
