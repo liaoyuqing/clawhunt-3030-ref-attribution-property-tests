@@ -105,6 +105,10 @@ started 18:32:21Z, completed 18:33:14Z, **53 s**.
 
 Every push to `main` triggers one new run and increments `run_number`. Runs #3, #2 and #1 are recorded
 above for commits 477df68, d16ab73 and 4a1a303; run #2 carries the full per-step table.
+This file records the runs that came before the commit that contains it. The run of that commit
+itself is quoted in the delivery write-up, and the newest run on the Actions tab always belongs to
+the current HEAD of `main`.
+
 After any further push, open the repository's Actions tab — the newest run is the build of the
 current HEAD: https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions
 
