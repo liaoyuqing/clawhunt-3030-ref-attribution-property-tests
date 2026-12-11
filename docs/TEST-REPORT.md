@@ -63,11 +63,13 @@
 | --- | --- | --- | --- |
 | `m1_last_wins` | 归属改成最后报备者赢 | S2 / P1 | 「归属必须是最早报备的那一单」 |
 | `m2_float_negative` | 金额改成 float、不夹 0 与上限 | S3 / P2 | 「amount_fen 必须是整数分」 |
-| `m3_over_clawback` | 冲回比已入账多 1 分 | S4 / P4 | 「冲回必须等于按比例计算的上界」 |
+| `m3_over_clawback` | 冲回比已入账多 1 分（只违反上界） | S4 / P4 | 「冲回不能为负，也不能超过原奖励」 |
 | `m4_drops_debt` | 结算单丢掉负数行 | S6 / P5 | 「每一笔奖励 / 调整 / 冲回必须恰好上账一次」 |
 | `m5_order_dependent` | 按「余额不为负」的流水轧差，金额随上账顺序变化 | S6、S7 / P5 | 「结算单金额必须等于期初 + 结算行之和」 |
 
-若断言只是复述桩的实现，变异体就会通过；这里 5/5 被杀，而同一个 `run_all` 在正常桩上不抛任何断言。
+若断言只是复述实现的细节，变异体就会通过；这里 5/5 被杀，而同一个 `run_all` 在参考实现上不抛任何断言。
+断言只覆盖 AC 明写的不变量（S1..S9）；按比例精确冲回等实现选择写在 `docs/spec.md`「参考实现的算术选择（非 AC）」，
+不在断言里，因此固定金额冲回表之类的替代实现只要守住上界就能通过。
 
 `python -m pytest tests/mutation` → 5 passed；逐条结果（含每个变异体被哪条断言、哪条规格抓住）见 `docs/evidence/mutation-report.json`。
 
@@ -103,7 +105,7 @@ job `test (3.12)` Install 6 秒、Property tests 15 秒、Evidence 27 秒。
 `docs/evidence/ci-local-replay.md|json`。
 ## 4. 已知限制
 
-- 被测对象是本仓的 SUT 桩（`src/refattr/sut.py`），其规格是 `docs/spec.md` 的 S1..S9，不是生产代码：状态全在内存，没有任何锁或可变全局状态，
+- 被测对象是本仓的参考实现（`src/refattr/sut.py`），其验收不变量是 `docs/spec.md` 的 S1..S9，不是生产代码：状态全在内存，没有任何锁或可变全局状态，
   并发交错用操作序列的确定性重放表达；断言只依赖 `protocol.py`，接入真实模块后原样复用（替换步骤见 README）。
 - S2-IAM / S2-CRM 为接口桩，真实接入时按 README 的对接点替换。
 - hypothesis 使用 `derandomize=True`，样例可复现但覆盖面依赖策略本身；换种子需要显式设置 `HYPOTHESIS_SEED`。

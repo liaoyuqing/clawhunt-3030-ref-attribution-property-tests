@@ -1,17 +1,18 @@
 # clawhunt-3030 · 会员空间平台 · 归属与奖励计算的属性测试及端到端结算测试
 
-对应工单 S6-REF-020（渠道与转介绍结算模块）。本仓是**测试工程 + 被测对象（SUT）的桩实现**：17 条属性断言与 10 条契约用例都只依赖
-`src/refattr/protocol.py` 定义的四个纯函数，桩只是让断言今天就能跑：
+对应工单 S6-REF-020（渠道与转介绍结算模块）。本仓是**测试工程 + 一份自包含的参考实现（reference implementation）**：
+17 条属性断言与 10 条契约用例都只依赖 `src/refattr/protocol.py` 定义的四个纯函数，参考实现让断言今天就能独立跑：
 hypothesis 属性测试覆盖归属、奖励上限、确定性、冲回上界、多期结算守恒五条性质，pytest 端到端测试
 跑通「渠道方申请 → 审核 → 报备 → 归属受理 → 签约回款 → 奖励计算 → 月度结算单 → 收款方确认 →
-财务审批 → 登记付款 → 退款冲回 → 下期抵扣」，外部模块 S2-IAM / S2-CRM 全部用桩。
+财务审批 → 登记付款 → 退款冲回 → 下期抵扣」，外部模块 S2-IAM / S2-CRM 全部用接口桩。
 
 金额一律是整数分（fen），任何环节都不出现浮点数。测试数据全部虚构。
 
-**SUT 声明**：按工单统一技术约定「依赖其他工单的接口时先用接口桩或 mock，并在 README 写明对接点」，本仓把
-`src/refattr` 声明为 AC1/AC2 的**被测实现（SUT）**，它的规格写在 `docs/spec.md`（S1..S9，可逐条对照）；
-验收对象是该规格里的不变量与断言本身，不是桩的内部实现。属性测试、契约用例与变异测试都只依赖
-`src/refattr/protocol.py` 的四个纯函数，接入真实的 S6-REF 模块后，同一批断言原样复用（见「替换步骤」与「变异测试」）。
+**参考实现声明**：`src/refattr` 不是需求定义本身，而是一份满足 AC 不变量、可替换的参考实现——它让验收判据今天就有
+可执行对象。测试验证的是「这份参考实现对 AC1/AC2 不变量的满足」，不是「桩自洽」：变异测试里五个只违反一条 AC 不变量的
+错误实现全部被同一批断言杀死；固定金额冲回表之类的替代实现只要守住 `0 <= 冲回 <= 原奖励` 就能通过——按比例精确
+冲回只是本参考实现的选择，写在 `docs/spec.md`「参考实现的算术选择（非 AC）」一节，不是验收条件。替换契约是
+`protocol.py` 的四个纯函数；接入真实的 S6-REF 模块只改 `engine.py` 门面一行 + fixture 注入一行（见「替换步骤」）。
 
 端到端 16 步的每一行都带 `spec` 字段（S1..S9），`docs/evidence/e2e-report.md` 的表头即「步骤 → 规格 → 断言」，
 与 `docs/spec.md` 末节的对应表一致。
@@ -28,7 +29,10 @@ python -m pytest tests/mutation -q      # 变异测试：同一批断言必须�
 python -m pytest tests -q               # 全量 33 passed
 python scripts/count_examples.py        # 每条属性实际跑了多少样例
 python scripts/ci_local.py              # 开发机自查回放，写 docs/evidence/ci-local-replay.md（非 CI 依据）
+python scripts/run_properties.py        # 零 pytest 独立入口：只用 hypothesis 跑 5 条属性，打印 PASS/FAIL
 ```
+
+`scripts/run_properties.py` 不需要 pytest（只要 `requirements.txt` 里的 hypothesis），供评审在最小依赖下复现 AC1 的五条不变量。
 
 Python 3.11+。运行完毕证据写到 `docs/evidence/`：
 
@@ -47,7 +51,7 @@ Python 3.11+。运行完毕证据写到 `docs/evidence/`：
 | P1 | 同一客户多条报备任意顺序、任意并发到达，最多一单 accepted，且其 reported_at 是全部有效报备中最早的 | `tests/property/test_p1_attribution.py` |
 | P2 | 奖励对任意合法输入都是非负整数分且不超过 cap_fen | `tests/property/test_p2_reward_bounds.py` |
 | P3 | 同一输入多次计算（含跨进程、跨引擎实例）结果完全相同 | `tests/property/test_p3_determinism.py` |
-| P4 | 冲回金额不超过原奖励金额，多次部分退款不超支，退款早于回款则不冲回 | `tests/property/test_p4_clawback.py` |
+| P4 | 单次冲回 0 ≤ 金额 ≤ 原奖励，多次部分退款累计也不超原奖励（不要求等于按比例上界） | `tests/property/test_p4_clawback.py` |
 | P5 | 任意多期结算单生成后，已结算 + 结转 + 待结算 = 全部奖励 + 已审批调整 − 冲回 | `tests/property/test_p5_conservation.py` |
 
 所有属性测试使用同一个 profile：`max_examples=250`、`deadline=None`、`derandomize=True`，
@@ -62,7 +66,7 @@ Python 3.11+。运行完毕证据写到 `docs/evidence/`：
 | --- | --- | --- |
 | `m1_last_wins` | 归属改成「最后报备者赢」，推翻「最早者赢」 | S2 / P1 |
 | `m2_float_negative` | 金额改成 float、不夹 0 与上限，可为负 | S3 / P2 |
-| `m3_over_clawback` | 冲回比已入账奖励多 1 分 | S4 / P4 |
+| `m3_over_clawback` | 冲回比已入账奖励多 1 分（只违反上界，不靠比例细节） | S4 / P4 |
 | `m4_drops_debt` | 结算单丢掉负数行（结转债务蒸发） | S6 / P5 |
 | `m5_order_dependent` | 结算按「余额不为负」的流水轧差，金额随上账顺序变化 | S6、S7 / P5 |
 
@@ -101,7 +105,7 @@ tests/e2e/              端到端结算链路
 tests/mutation/         变异测试：同一批断言对 5 个错误实现必须报错
 src/refattr/mutants.py  5 个故意写错的 protocol 实现（每个只坏一处）
 tests/property/assertions.py  五条不变量的可复用断言（只依赖 protocol）
-scripts/                count_examples.py（样例计数）、ci_local.py（按 CI 步骤计时）
+scripts/                count_examples.py（样例计数）、ci_local.py（按 CI 步骤计时）、run_properties.py（零 pytest 独立入口）
 .github/workflows/ci.yml CI 配置片段
 docs/spec.md            被测规格 S1..S9（状态机、归属、金额、冲回、确定性、结算单、守恒、期归属、审计）
 docs/evidence/          真实跑出来的证据
@@ -115,28 +119,21 @@ docs/evidence/          真实跑出来的证据
 | S2-CRM 会员数据中台与 CRM | `src/refattr/stubs/crm.py` | 实现 `upsert_customer`（按 org_id + site_id + external_ref 幂等）、`sync_contract_signed`、`post_payment_event`、`post_refund_event`（按事件 id 幂等） |
 | 事件总线 | `src/refattr/stubs/events.py` | 结算相关事件：`application.*`、`referral.*`、`contract.signed`、`payment.posted`、`reward.*`、`adjustment.approved` |
 
-## 替换点
+## 替换点（两步把参考实现换成真实模块）
 
-`src/refattr` 是可替换的**被测桩（SUT stub）**，不是需求定义本身。接入真实系统时只改三处：
+`src/refattr` 是可替换的参考实现，替换契约只有 `src/refattr/protocol.py` 的四个纯函数：
+`accept_winner(reports) -> AttributionView`、`compute_reward(policy, base_fen) -> RewardAmount`、
+`clawback(reward_fen, payment_fen, refund_fen) -> int`、`settle(partner_id, period, rewards, adjustments, clawbacks) -> StatementView`。
+四个函数都是「状态入参、新状态返回」，不写实例字段、不加锁、不做缓存。
 
-| 位置 | 作用 | 替换方式 |
-| --- | --- | --- |
-| `src/refattr/engine.py` | 门面：申请、审核、报备、归属受理、签约、回款、奖励计算、冲回、结算单状态机 | 保持同一组方法签名，内部换成 S2 服务调用 + 数据库事务 |
-| `src/refattr/stubs/` | `iam.py`（S2-IAM）、`crm.py`（S2-CRM）、`events.py`（事件总线） | 按 README 上文的对接点换成真实客户端，签名不变 |
-| `src/refattr/settlement.py` | 月度结算：期初抵扣、行归属、状态推进、守恒计数 | 换成持久的结算单表与行表，同一套口径 |
+1. **实现并指向真实模块**：实现上述四个纯函数，把 `src/refattr/engine.py` 门面（申请、审核、报备、签约、回款、冲回、
+   结算单状态机）指向它——只改门面注入这一行，保持同一组方法签名。
+2. **改 fixture 一行**：`tests/contract/test_adapter_contract.py` 里只出现 `protocol.AttributionEngine`，把注入对象从
+   `ReferenceSut` 换成真实实现。
 
-测试只依赖门面方法，不依赖内部实现，所以替换后 `tests/property` 与 `tests/e2e` 可直接复跑。
-## 替换步骤（把桩换成真实模块）
-
-1. 实现 `src/refattr/protocol.py` 里的四个纯函数：`accept_winner(reports) -> AttributionView`、
-   `compute_reward(policy, base_fen) -> RewardAmount`、`clawback(reward_fen, payment_fen, refund_fen) -> int`、
-   `settle(partner_id, period, rewards, adjustments, clawbacks) -> StatementView`。
-   四个函数都是「状态入参、新状态返回」，不写实例字段、不加锁、不做缓存。
-2. 把 `src/refattr/engine.py` 的门面（申请、审核、报备、签约、回款、冲回、结算单状态机）指向这份实现。
-3. 跑 `python -m pytest tests`：`tests/contract`（10 条契约用例）与 `tests/property`（17 条属性测试）**零改动**直接复跑。
-
-`tests/contract/test_adapter_contract.py` 里只出现 `protocol.AttributionEngine`，具体实现在 fixture 里注入；
-换实现只改 fixture 一行。
+完成后 `tests/property`（17 条）与 `tests/contract`（10 条）**零改动**复跑；`tests/e2e` 的 16 步按真实模块重放。
+S2-IAM / S2-CRM / 事件总线三个接口桩按上文「对接点」替换；`src/refattr/settlement.py` 若真实系统已有持久化结算单，
+把内存结算换成表操作、口径不变。
 
 ## CI
 

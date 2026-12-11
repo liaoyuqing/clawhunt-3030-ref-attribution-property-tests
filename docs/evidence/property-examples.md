@@ -16,8 +16,8 @@ Each test is replayed with seeds 11 and 23.
 | P3 | test_p3_matches_subprocess | 250 | 250 | 500 | passed |
 | P3 | test_p3_repeatable | 250 | 250 | 500 | passed |
 | P4 | test_p4_accumulated_bounded | 250 | 250 | 500 | passed |
-| P4 | test_p4_full_refund_zeroes_out | 250 | 250 | 500 | passed |
-| P4 | test_p4_refund_before_payment_claws_nothing | 250 | 250 | 500 | passed |
+| P4 | test_p4_full_refund_stays_bounded | 250 | 250 | 500 | passed |
+| P4 | test_p4_refund_before_payment_keeps_bounds | 250 | 250 | 500 | passed |
 | P4 | test_p4_single_clawback_bounded | 250 | 250 | 500 | passed |
 | P5 | test_p5_conservation | 250 | 250 | 500 | passed |
 | P5 | test_p5_generated_but_unconfirmed_is_pending | 250 | 250 | 500 | passed |
@@ -25,11 +25,11 @@ Each test is replayed with seeds 11 and 23.
 
 | property | tests | total examples | min per run | seconds |
 | --- | --- | --- | --- | --- |
-| P1 | 3 | 1500 | 250 | 3.894 |
-| P2 | 4 | 2000 | 250 | 2.912 |
-| P3 | 3 | 1500 | 250 | 78.363 |
-| P4 | 4 | 2000 | 250 | 2.776 |
-| P5 | 3 | 1500 | 250 | 2.946 |
+| P1 | 3 | 1500 | 250 | 2.019 |
+| P2 | 4 | 2000 | 250 | 0.947 |
+| P3 | 3 | 1500 | 250 | 61.945 |
+| P4 | 4 | 2000 | 250 | 1.812 |
+| P5 | 3 | 1500 | 250 | 3.093 |
 
 total examples across the two replays: 8500
 every test at least 200 examples per run: True

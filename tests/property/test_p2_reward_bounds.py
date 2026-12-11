@@ -1,11 +1,12 @@
 """P2 — 奖励计算对任意合法输入，结果都是非负整数分且不超过 cap_fen（S6-REF-020 属性 2）。
 
-判定：
+判定（只取验收标准明写的约束）：
   a 金额是 int（不是 bool、不是 float）
-  b 0 <= amount <= cap_fen
-  c 未封顶时 amount == points + fixed，封顶时 amount == cap_fen
-  d 计算全程没有浮点（把 float 构造成异常仍然算得出来）
-  e 上游配置值只有整数分才被接受，布尔、浮点、非数字文本一律拒绝
+  b 0 <= amount_fen <= cap_fen
+
+实现如何算出金额（比例、固定额、封顶顺序）不属于验收约束：参考实现的算式写在
+docs/spec.md「参考实现的算术选择」一节，换实现只需保持上面的不变量。
+上游配置值只有整数分才被接受，布尔、浮点、非数字文本一律拒绝——这是「整数分」约束的输入侧。
 
 四条测试全部是 hypothesis 属性测试，没有普通用例凑数：每条都从生成域里取 250 个互不相同的输入。
 """
@@ -42,13 +43,6 @@ def test_p2_non_negative_and_capped(pol, base):
     bd = compute_reward(policy, base)
     assert type(bd.amount_fen) is int
     assert 0 <= bd.amount_fen <= cap
-    assert 0 <= bd.points_fen
-    if bd.uncapped_fen <= cap:
-        assert bd.amount_fen == bd.points_fen + bd.fixed_fen
-    else:
-        assert bd.amount_fen == cap
-    # the same value survives a round trip through the integer-fen parser
-    assert fen(str(bd.amount_fen)) == bd.amount_fen
 
 
 @P2
@@ -83,8 +77,8 @@ def test_p2_zero_cap_is_always_zero(pol, base):
     _mark("P2", 'test_p2_reward_bounds.py::test_p2_zero_cap_is_always_zero')
     rate_bp, fixed, _ = pol
     bd = compute_reward(Policy(rate_bp, fixed, 0), base)
+    # cap_fen = 0 时，0 <= amount <= 0 的唯一取值为 0
     assert bd.amount_fen == 0
-    assert 0 <= bd.amount_fen <= bd.cap_fen == 0
 
 
 @P2

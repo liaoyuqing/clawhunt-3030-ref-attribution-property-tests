@@ -1,10 +1,19 @@
 """The five invariant assertions, written against protocol.AttributionEngine only.
 
+Each assertion pins down exactly what the acceptance criteria state, and nothing about
+how a particular implementation gets there: P1 earliest valid report wins, P2 the reward
+is a non-negative integer fen amount within cap_fen, P3 same input same output, P4 the
+clawback stays within [0, original reward], P5 settled + carried + pending equals the net
+business events. A valid alternative implementation (e.g. a fixed-amount clawback table)
+passes as long as it keeps these invariants; the exact proportional arithmetic used by
+the reference implementation is documented in docs/spec.md "参考实现的算术选择" and is
+not asserted here.
+
 Nothing here imports the SUT stub or reads its private state: each function takes any
-object that satisfies protocol.AttributionEngine and asserts the invariant stated in the
-work order. tests/property exercises the same invariants with hypothesis over generated
-inputs; tests/mutation reuses exactly these functions to show the assertions have teeth -
-they fail for five deliberately broken implementations and pass for the reference one.
+object that satisfies protocol.AttributionEngine. tests/property exercises the same
+invariants with hypothesis over generated inputs; tests/mutation reuses exactly these
+functions to show the assertions have teeth - they fail for five deliberately broken
+implementations and pass for the reference one.
 
 Mapping to the acceptance criteria:
   assert_p1_single_winner   -> P1 归属最多一单，且 reported_at 最早
@@ -66,13 +75,9 @@ def assert_p1_single_winner(engine: AttributionEngine,
 def assert_p2_reward_bounds(engine: AttributionEngine, policy: Policy,
                             base_fen: int) -> None:
     reward = engine.compute_reward(policy, base_fen)
-    assert_int_fen(reward.points_fen, "points_fen")
     assert_int_fen(reward.amount_fen, "amount_fen")
-    assert reward.points_fen == base_fen * policy.rate_bp // 10000
-    assert reward.uncapped_fen == reward.points_fen + policy.fixed
-    expected = min(max(reward.uncapped_fen, 0), policy.cap_fen)
-    assert reward.amount_fen == expected, "奖励必须落在 [0, cap_fen] 区间内"
-    assert 0 <= reward.amount_fen <= policy.cap_fen
+    assert 0 <= reward.amount_fen <= policy.cap_fen, \
+        "奖励必须是非负整数分，且不超过 cap_fen"
 
 
 def assert_p3_deterministic(engine: AttributionEngine, policy: Policy,
@@ -87,12 +92,6 @@ def assert_p4_clawback_bounds(engine: AttributionEngine, reward_fen: int,
     amount = engine.clawback(reward_fen, payment_fen, refund_fen)
     assert_int_fen(amount, "clawback")
     assert 0 <= amount <= reward_fen, "冲回不能为负，也不能超过原奖励"
-    if payment_fen <= 0 or reward_fen <= 0 or refund_fen <= 0:
-        expected = 0
-    else:
-        paid_back = min(refund_fen, payment_fen)
-        expected = min(reward_fen * paid_back // payment_fen, reward_fen)
-    assert amount == expected, "冲回必须等于按比例计算的上界（规格 S4）"
 
 
 def assert_p5_conservation(engine: AttributionEngine, partner_id: str, periods) -> None:

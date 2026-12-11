@@ -12,7 +12,7 @@
     },
     {
       "mutant": "m3_over_clawback",
-      "outcome": "caught (P4): 冲回必须等于按比例计算的上界（规格 S4）"
+      "outcome": "caught (P4): 冲回不能为负，也不能超过原奖励"
     },
     {
       "mutant": "m4_drops_debt",

@@ -1,19 +1,18 @@
 ﻿============================= test session starts =============================
-platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0
-Using --randomly-seed=918539946
+platform win32 -- Python 3.11.16, pytest-8.4.2, pluggy-1.7.0
 rootdir: <repo>
 configfile: pyproject.toml
-plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, randomly-3.16.0, timeout-2.3.1, xdist-3.6.1, schemathesis-4.35.0, Faker-40.69.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+plugins: anyio-4.16.0, hypothesis-6.170.27
 collected 33 items
 
-tests\property\test_p1_attribution.py ...                                [  9%]
-tests\property\test_p4_clawback.py ....                                  [ 21%]
-tests\property\test_p3_determinism.py ...                                [ 30%]
-tests\contract\test_adapter_contract.py ..........                       [ 60%]
-tests\e2e\test_e2e_settlement.py .                                       [ 63%]
-tests\mutation\test_mutants_are_caught.py .....                          [ 78%]
-tests\property\test_p2_reward_bounds.py ....                             [ 90%]
+tests\contract\test_adapter_contract.py ..........                       [ 30%]
+tests\e2e\test_e2e_settlement.py .                                       [ 33%]
+tests\mutation\test_mutants_are_caught.py .....                          [ 48%]
+tests\property\test_p1_attribution.py ...                                [ 57%]
+tests\property\test_p2_reward_bounds.py ....                             [ 69%]
+tests\property\test_p3_determinism.py ...                                [ 78%]
+tests\property\test_p4_clawback.py ....                                  [ 90%]
 tests\property\test_p5_conservation.py ...                               [100%]
 
-============================= 33 passed in 45.22s =============================
+============================= 33 passed in NN.NNs =============================
+

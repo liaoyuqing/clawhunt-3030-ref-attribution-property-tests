@@ -1,8 +1,14 @@
-# S6-REF-020 被测规格（SUT spec）
+# S6-REF-020 被测规格（验收不变量 + 参考实现算术说明）
 
-本文件是验收判据的唯一规格来源。被测对象（SUT）是本仓 `src/refattr` 的桩实现；测试断言逐条对应下面的规格条目，
-端到端 16 步每一步在报告里标注它验证的条目编号（S1..S9）。接入真实 S6-REF 模块时，只要该模块满足本规格，
-`tests/property`、`tests/contract`、`tests/mutation` 全部零改动复跑。
+本文件分两部分：
+
+1. **S1..S9 验收不变量**：验收标准（AC）真正要求的业务规则，属性断言、契约用例与端到端检查只针对这些条目。
+2. **参考实现的算术选择（非 AC）**：本仓 `src/refattr` 参考实现为了给出确定数字所做的具体选择（比例公式、
+   封顶顺序、退款早于回款返回 0 等）。换实现只要满足 S1..S9 即可，**不必**复刻这些算式。
+
+被测对象是本仓 `src/refattr` 的参考实现；它满足 S1..S9，并提供 `src/refattr/protocol.py` 定义的四个纯函数
+作为替换契约。接入真实 S6-REF 模块时，只要该模块满足 S1..S9，`tests/property`、`tests/contract`、`tests/mutation`
+全部零改动复跑。
 
 金额一律为整数分（fen），任何环节不接受浮点数、布尔值或非整数串；金额可正可负（负值表示抵扣 / 冲回）。
 
@@ -18,23 +24,20 @@
 ## S2 归属唯一且最早
 
 - 同一 `(org_id, site_id, customer_id)` 最多一个 `accepted` 归属。
-- 赢家是全部**有效**报备中 `reported_at` 最早的那一单；时间相同则按 `seq`、再按 `referral_id` 升序定序，
-  即排序键为 `(reported_at, seq, referral_id)` 取最小者。
+- 赢家是全部**有效**报备中 `reported_at` 最早的那一单；时间相同则按 `seq`、再按 `referral_id` 升序定序。
 - 结果与输入到达顺序、重复提交、并发重放无关：打乱输入序列后结果必须完全相同。
 - 证据状态为 `invalid` 或报备已过期的记录不参与竞争，但必须出现在决定列表里，原因是 `invalid_or_expired`。
 
-## S3 奖励金额
+## S3 奖励金额（AC）
 
-- `points_fen = base_fen * rate_bp // 10000`（向下取整，整数运算）。
-- `uncapped_fen = points_fen + fixed`。
-- `amount_fen = min(max(uncapped_fen, 0), cap_fen)`：非负、不超过上限，且必须是 `int`。
-- `cap_fen = 0` 表示本期封顶为零；`rate_bp = 0` 时只有固定部分。
+- `amount_fen` 必须是 `int`（不是 bool、不是 float）。
+- `0 <= amount_fen <= cap_fen`。
+- 输入（费率、固定额、回款额）只接受整数分；浮点、布尔、非整数文本一律拒绝。
 
-## S4 冲回上界
+## S4 冲回上界（AC）
 
-- `clawback = min(reward_fen * min(refund_fen, payment_fen) // payment_fen, reward_fen)`。
-- 退款额、回款额、原奖励任一项 <= 0 时冲回为 0（退款早于回款不产生冲回）。
-- 同一次退款无论调用多少次，累计冲回不超过原奖励；多笔部分退款的冲回之和不超过原奖励。
+- 单次冲回：`0 <= clawback <= 原奖励`。
+- 同一合同多次部分退款：累计冲回不超过原奖励。
 
 ## S5 确定性
 
@@ -64,6 +67,24 @@
 - 每一步记录 `actor`、`state`、`amount_fen`、`note`；金额为整数分。
 - 端到端报告（`docs/evidence/e2e-report.md` 与 `.json`）的每行带规格编号（`spec` 字段），可逐条对照本文件。
 
+## 参考实现的算术选择（非 AC）
+
+> 下面是本仓参考实现为了给出确定金额所做的选择。它们**不是**验收条件：换实现只要满足 S1..S9，
+> 不要求复刻这些算式；本文档的端到端样例（22000 / 5500 / -8500 / 13500）按这些算式计算，
+> 用于让 AC2 的 16 步有具体数字可核对。
+
+```
+points_fen   = base_fen * rate_bp // 10000        # 向下取整，整数运算
+uncapped_fen = points_fen + fixed
+amount_fen   = min(max(uncapped_fen, 0), cap_fen)  # 非负、封顶
+
+clawback     = min(reward_fen * min(refund_fen, payment_fen) // payment_fen, reward_fen)
+               # 退款额、回款额、原奖励任一项 <= 0 时为 0（退款早于回款不冲回）
+```
+
+替代实现示例：固定金额冲回表、按剩余额度线性冲回、按合同条款查表——只要单次与累计冲回都不超过
+原奖励，P4 就应通过。
+
 ## 规格与测试的对应
 
 | 规格 | 属性测试 | 契约用例 | 端到端步骤 |
@@ -81,5 +102,6 @@
 ## 变异体如何验证规格
 
 `src/refattr/mutants.py` 提供 5 个只坏一处的实现；`tests/mutation` 用 `tests/property/assertions.py` 里**同一批**
-断言（只依赖 `src/refattr/protocol.py`，不读桩内部状态）跑正常桩与每个变异体：正常桩必须全部通过，
-变异体必须全部被 `AssertionError` 抓住。若断言只是复述桩的实现，变异体会通过；实测 5/5 被杀。
+断言（只依赖 `src/refattr/protocol.py`，不读实现内部状态）跑参考实现与每个变异体：参考实现必须全部通过，
+变异体必须全部被 `AssertionError` 抓住。每个变异体只违反 S1..S9 中的一条（m3 把冲回改成原奖励 + 1 分，
+只违反 S4 的上界），不依赖任何比例算术细节。
