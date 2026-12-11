@@ -1,7 +1,7 @@
 # 测试报告 · S6-REF-020 归属与奖励计算的属性测试及端到端结算测试
 
 结论：17 条属性测试全部通过，每条测试在两个种子上各生成 250 个样例，合计 8500 个样例；
-端到端链路 1 条测试通过并逐步记录状态与整数分金额；契约用例 10 条、属性测试 17 条全部通过（共 28 passed）；真实 GitHub Actions 六次 run 全部 success，最慢 job 73 秒，远在 10 分钟预算之内。
+端到端链路 1 条测试通过并逐步记录状态与整数分金额；契约用例 10 条、属性测试 17 条全部通过（共 28 passed）；真实 GitHub Actions 七次 run 全部 success，最慢 job 73 秒，远在 10 分钟预算之内（最新 run #7：整轮 76 秒，两个 job 62 与 72 秒）。
 以下数字都来自本仓 `docs/evidence/` 下的真实运行记录。
 
 ## 1. 属性测试（对应验收标准 1）
@@ -57,6 +57,7 @@ workflow `.github/workflows/ci.yml` 在 `ubuntu-latest` 上跑 `python-version: 
 
 | run | id | head | 整轮 | job 3.11 | job 3.12 | 结论 |
 | --- | --- | --- | --- | --- | --- | --- |
+| #7 | 48725802343 | 346d356 | 76 秒 | 62 秒 | 72 秒 | success |
 | #6 | 48722521698 | 369e7f1 | 70 秒 | 58 秒 | 67 秒 | success |
 | #5 | 48721450092 | 9c5ff22 | 76 秒 | 64 秒 | 73 秒 | success |
 | #4 | 48719831232 | 7290abb | 64 秒 | 60 秒 | 59 秒 | success |
@@ -64,13 +65,13 @@ workflow `.github/workflows/ci.yml` 在 `ubuntu-latest` 上跑 `python-version: 
 | #2 | 48375021430 | d16ab73 | 58 秒 | 53 秒 | 51 秒 | success |
 | #1 | 48369614771 | 4a1a303 | 68 秒 | 53 秒 | 63 秒 | success |
 
-run #6 逐 step：job `test (3.11)` Install 6 秒、Property tests 14 秒、Evidence 23 秒；
-job `test (3.12)` Install 6 秒、Property tests 19 秒、Evidence 33 秒。
+run #7 逐 step：job `test (3.11)` Install 7 秒、Property tests 17 秒、Evidence 33 秒；
+job `test (3.12)` Install 7 秒、Property tests 20 秒、Evidence 36 秒。run #7 的整轮 76 秒里，两个 job 各 62 与 72 秒。
 
-结论：六次 run 全部 success；最慢 job 73 秒对应 600 秒预算，余量约 88%，超时从未触发；
-`Install` 步骤在 CI 里真实执行（pip install -r requirements.txt，5 至 8 秒）。
+结论：七次 run 全部 success；最慢 job 73 秒对应 600 秒预算，余量约 88%，超时从未触发；
+`Install` 步骤在 CI 里真实执行（pip install -r requirements.txt，6 至 8 秒）。
 逐 job / 逐 step 原始数据见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`
-（`source`: GitHub Actions API，`fetched_at`: 2026-12-11）。本文件所在提交自身的 run 见交付正文。
+（`source`: GitHub Actions API，`fetched_at`: 2026-12-11，覆盖 run #1 至 #7，逐条给出 run id、run_number、event、7 位短 sha、逐 job 逐 step 起止与耗时）。
 
 `scripts/ci_local.py` 是开发机上的同步骤回放（约 168 秒），**不是 CI 依据**，只写入
 `docs/evidence/ci-local-replay.md|json`。

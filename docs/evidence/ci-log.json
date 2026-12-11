@@ -1,590 +1,1010 @@
 {
   "source": "GitHub Actions API",
+  "repo": "liaoyuqing/clawhunt-3030-ref-attribution-property-tests",
   "fetched_at": "2026-12-11",
-  "api_endpoint": "GET /repos/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs",
-  "repository": "liaoyuqing/clawhunt-3030-ref-attribution-property-tests",
-  "default_branch": "main",
-  "visibility": "public",
-  "workflow_file": ".github/workflows/ci.yml",
-  "trigger": [
-    "push to main",
-    "pull_request"
-  ],
-  "runner": "ubuntu-latest",
-  "matrix_python_versions": [
-    "3.11",
-    "3.12"
-  ],
-  "matrix_parallel": true,
   "timeout_minutes": 10,
-  "timeout_budget_seconds": 600,
   "timeout_triggered": false,
   "runs": [
     {
-      "run_id": 48722521698,
-      "run_number": 6,
-      "event": "push",
-      "head_sha_short": "369e7f1",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-11T05:41:09Z",
-      "updated_at": "2026-12-11T05:42:19Z",
-      "wall_clock_seconds": 70,
-      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48722521698",
-      "jobs": [
-        {
-          "name": "test (3.11)",
-          "seconds": 58,
-          "conclusion": "success",
-          "steps": [
-            {
-              "name": "Install",
-              "seconds": 6
-            }
-          ]
-        },
-        {
-          "name": "test (3.12)",
-          "seconds": 67,
-          "conclusion": "success",
-          "steps": [
-            {
-              "name": "Install",
-              "seconds": 6
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "run_id": 48721450092,
-      "run_number": 5,
-      "event": "push",
-      "head_sha_short": "9c5ff22",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-11T05:32:34Z",
-      "updated_at": "2026-12-11T05:33:50Z",
-      "wall_clock_seconds": 76,
-      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48721450092",
-      "jobs": [
-        {
-          "name": "test (3.11)",
-          "seconds": 64,
-          "conclusion": "success",
-          "steps": [
-            {
-              "name": "Install",
-              "seconds": 6
-            }
-          ]
-        },
-        {
-          "name": "test (3.12)",
-          "seconds": 73,
-          "conclusion": "success",
-          "steps": [
-            {
-              "name": "Install",
-              "seconds": 7
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "run_id": 48719831232,
-      "run_number": 4,
-      "event": "push",
-      "head_sha_short": "7290abb",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-11T05:19:42Z",
-      "updated_at": "2026-12-11T05:20:46Z",
-      "wall_clock_seconds": 64,
-      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48719831232",
-      "jobs": [
-        {
-          "name": "test (3.11)",
-          "seconds": 60,
-          "conclusion": "success",
-          "steps": [
-            {
-              "name": "Install",
-              "seconds": 8
-            }
-          ]
-        },
-        {
-          "name": "test (3.12)",
-          "seconds": 59,
-          "conclusion": "success",
-          "steps": [
-            {
-              "name": "Install",
-              "seconds": 7
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "run_id": 48718107541,
-      "run_number": 3,
-      "event": "push",
-      "head_sha_short": "477df68",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-11T05:06:00Z",
-      "updated_at": "2026-12-11T05:07:18Z",
-      "wall_clock_seconds": 78,
-      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48718107541",
-      "jobs": [
-        {
-          "job_id": 149757543909,
-          "name": "test (3.11)",
-          "started_at": "2026-12-11T05:06:03Z",
-          "completed_at": "2026-12-11T05:06:54Z",
-          "seconds": 51,
-          "conclusion": "success",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "started_at": "2026-12-11T05:06:04Z",
-              "completed_at": "2026-12-11T05:06:05Z",
-              "seconds": 1,
-              "conclusion": "success"
-            },
-            {
-              "number": 2,
-              "name": "Run actions/checkout@v4",
-              "started_at": "2026-12-11T05:06:05Z",
-              "completed_at": "2026-12-11T05:06:05Z",
-              "seconds": 0,
-              "conclusion": "success"
-            },
-            {
-              "number": 3,
-              "name": "Run actions/setup-python@v5",
-              "started_at": "2026-12-11T05:06:05Z",
-              "completed_at": "2026-12-11T05:06:06Z",
-              "seconds": 1,
-              "conclusion": "success"
-            },
-            {
-              "number": 4,
-              "name": "Install",
-              "started_at": "2026-12-11T05:06:06Z",
-              "completed_at": "2026-12-11T05:06:12Z",
-              "seconds": 6,
-              "conclusion": "success"
-            },
-            {
-              "number": 5,
-              "name": "Property tests (P1 P5)",
-              "started_at": "2026-12-11T05:06:12Z",
-              "completed_at": "2026-12-11T05:06:26Z",
-              "seconds": 14,
-              "conclusion": "success"
-            },
-            {
-              "number": 6,
-              "name": "End-to-end walkthrough",
-              "started_at": "2026-12-11T05:06:26Z",
-              "completed_at": "2026-12-11T05:06:26Z",
-              "seconds": 0,
-              "conclusion": "success"
-            },
-            {
-              "number": 7,
-              "name": "Evidence",
-              "started_at": "2026-12-11T05:06:26Z",
-              "completed_at": "2026-12-11T05:06:52Z",
-              "seconds": 26,
-              "conclusion": "success"
-            },
-            {
-              "number": 8,
-              "name": "Upload evidence",
-              "started_at": "2026-12-11T05:06:52Z",
-              "completed_at": "2026-12-11T05:06:53Z",
-              "seconds": 1,
-              "conclusion": "success"
-            },
-            {
-              "number": 15,
-              "name": "Post Run actions/setup-python@v5",
-              "started_at": "2026-12-11T05:06:53Z",
-              "completed_at": "2026-12-11T05:06:53Z",
-              "seconds": 0,
-              "conclusion": "success"
-            },
-            {
-              "number": 16,
-              "name": "Post Run actions/checkout@v4",
-              "started_at": "2026-12-11T05:06:53Z",
-              "completed_at": "2026-12-11T05:06:53Z",
-              "seconds": 0,
-              "conclusion": "success"
-            },
-            {
-              "number": 17,
-              "name": "Complete job",
-              "started_at": "2026-12-11T05:06:53Z",
-              "completed_at": "2026-12-11T05:06:53Z",
-              "seconds": 0,
-              "conclusion": "success"
-            }
-          ]
-        },
-        {
-          "job_id": 149757544254,
-          "name": "test (3.12)",
-          "started_at": "2026-12-11T05:06:04Z",
-          "completed_at": "2026-12-11T05:07:17Z",
-          "seconds": 73,
-          "conclusion": "success",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "started_at": "2026-12-11T05:06:05Z",
-              "completed_at": "2026-12-11T05:06:06Z",
-              "seconds": 1,
-              "conclusion": "success"
-            },
-            {
-              "number": 2,
-              "name": "Run actions/checkout@v4",
-              "started_at": "2026-12-11T05:06:06Z",
-              "completed_at": "2026-12-11T05:06:07Z",
-              "seconds": 1,
-              "conclusion": "success"
-            },
-            {
-              "number": 3,
-              "name": "Run actions/setup-python@v5",
-              "started_at": "2026-12-11T05:06:07Z",
-              "completed_at": "2026-12-11T05:06:09Z",
-              "seconds": 2,
-              "conclusion": "success"
-            },
-            {
-              "number": 4,
-              "name": "Install",
-              "started_at": "2026-12-11T05:06:09Z",
-              "completed_at": "2026-12-11T05:06:16Z",
-              "seconds": 7,
-              "conclusion": "success"
-            },
-            {
-              "number": 5,
-              "name": "Property tests (P1 P5)",
-              "started_at": "2026-12-11T05:06:16Z",
-              "completed_at": "2026-12-11T05:06:37Z",
-              "seconds": 21,
-              "conclusion": "success"
-            },
-            {
-              "number": 6,
-              "name": "End-to-end walkthrough",
-              "started_at": "2026-12-11T05:06:37Z",
-              "completed_at": "2026-12-11T05:06:38Z",
-              "seconds": 1,
-              "conclusion": "success"
-            },
-            {
-              "number": 7,
-              "name": "Evidence",
-              "started_at": "2026-12-11T05:06:38Z",
-              "completed_at": "2026-12-11T05:07:13Z",
-              "seconds": 35,
-              "conclusion": "success"
-            },
-            {
-              "number": 8,
-              "name": "Upload evidence",
-              "started_at": "2026-12-11T05:07:13Z",
-              "completed_at": "2026-12-11T05:07:15Z",
-              "seconds": 2,
-              "conclusion": "success"
-            },
-            {
-              "number": 15,
-              "name": "Post Run actions/setup-python@v5",
-              "started_at": "2026-12-11T05:07:15Z",
-              "completed_at": "2026-12-11T05:07:15Z",
-              "seconds": 0,
-              "conclusion": "success"
-            },
-            {
-              "number": 16,
-              "name": "Post Run actions/checkout@v4",
-              "started_at": "2026-12-11T05:07:15Z",
-              "completed_at": "2026-12-11T05:07:15Z",
-              "seconds": 0,
-              "conclusion": "success"
-            },
-            {
-              "number": 17,
-              "name": "Complete job",
-              "started_at": "2026-12-11T05:07:15Z",
-              "completed_at": "2026-12-11T05:07:15Z",
-              "seconds": 0,
-              "conclusion": "success"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "run_id": 48375021430,
-      "run_number": 2,
-      "event": "push",
-      "head_sha_short": "d16ab73",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-09T18:32:17Z",
-      "updated_at": "2026-12-09T18:33:15Z",
-      "wall_clock_seconds": 58,
-      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48375021430",
-      "jobs": [
-        {
-          "job_id": 148557271880,
-          "name": "test (3.12)",
-          "started_at": "2026-12-09T18:32:21Z",
-          "completed_at": "2026-12-09T18:33:12Z",
-          "seconds": 51,
-          "conclusion": "success",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "started_at": "Set up job",
-              "completed_at": "2026-12-09T18:32:21Z",
-              "seconds": "2026-12-09T18:32:22Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 2,
-              "name": "Run actions/checkout@v4",
-              "started_at": "Run actions/checkout@v4",
-              "completed_at": "2026-12-09T18:32:22Z",
-              "seconds": "2026-12-09T18:32:23Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 3,
-              "name": "Run actions/setup-python@v5",
-              "started_at": "Run actions/setup-python@v5",
-              "completed_at": "2026-12-09T18:32:23Z",
-              "seconds": "2026-12-09T18:32:24Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 4,
-              "name": "Install",
-              "started_at": "Install",
-              "completed_at": "2026-12-09T18:32:24Z",
-              "seconds": "2026-12-09T18:32:29Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 5,
-              "name": "Property tests (P1 P5)",
-              "started_at": "Property tests (P1 P5)",
-              "completed_at": "2026-12-09T18:32:29Z",
-              "seconds": "2026-12-09T18:32:43Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 6,
-              "name": "End-to-end walkthrough",
-              "started_at": "End-to-end walkthrough",
-              "completed_at": "2026-12-09T18:32:43Z",
-              "seconds": "2026-12-09T18:32:43Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 7,
-              "name": "Evidence",
-              "started_at": "Evidence",
-              "completed_at": "2026-12-09T18:32:43Z",
-              "seconds": "2026-12-09T18:33:09Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 8,
-              "name": "Upload evidence",
-              "started_at": "Upload evidence",
-              "completed_at": "2026-12-09T18:33:09Z",
-              "seconds": "2026-12-09T18:33:10Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 15,
-              "name": "Post Run actions/setup-python@v5",
-              "started_at": "Post Run actions/setup-python@v5",
-              "completed_at": "2026-12-09T18:33:10Z",
-              "seconds": "2026-12-09T18:33:10Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 16,
-              "name": "Post Run actions/checkout@v4",
-              "started_at": "Post Run actions/checkout@v4",
-              "completed_at": "2026-12-09T18:33:10Z",
-              "seconds": "2026-12-09T18:33:10Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 17,
-              "name": "Complete job",
-              "started_at": "Complete job",
-              "completed_at": "2026-12-09T18:33:10Z",
-              "seconds": "2026-12-09T18:33:10Z",
-              "conclusion": "success"
-            }
-          ]
-        },
-        {
-          "job_id": 148557272346,
-          "name": "test (3.11)",
-          "started_at": "2026-12-09T18:32:21Z",
-          "completed_at": "2026-12-09T18:33:14Z",
-          "seconds": 53,
-          "conclusion": "success",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "started_at": "Set up job",
-              "completed_at": "2026-12-09T18:32:21Z",
-              "seconds": "2026-12-09T18:32:22Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 2,
-              "name": "Run actions/checkout@v4",
-              "started_at": "Run actions/checkout@v4",
-              "completed_at": "2026-12-09T18:32:22Z",
-              "seconds": "2026-12-09T18:32:23Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 3,
-              "name": "Run actions/setup-python@v5",
-              "started_at": "Run actions/setup-python@v5",
-              "completed_at": "2026-12-09T18:32:23Z",
-              "seconds": "2026-12-09T18:32:26Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 4,
-              "name": "Install",
-              "started_at": "Install",
-              "completed_at": "2026-12-09T18:32:26Z",
-              "seconds": "2026-12-09T18:32:31Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 5,
-              "name": "Property tests (P1 P5)",
-              "started_at": "Property tests (P1 P5)",
-              "completed_at": "2026-12-09T18:32:31Z",
-              "seconds": "2026-12-09T18:32:46Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 6,
-              "name": "End-to-end walkthrough",
-              "started_at": "End-to-end walkthrough",
-              "completed_at": "2026-12-09T18:32:46Z",
-              "seconds": "2026-12-09T18:32:46Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 7,
-              "name": "Evidence",
-              "started_at": "Evidence",
-              "completed_at": "2026-12-09T18:32:46Z",
-              "seconds": "2026-12-09T18:33:11Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 8,
-              "name": "Upload evidence",
-              "started_at": "Upload evidence",
-              "completed_at": "2026-12-09T18:33:11Z",
-              "seconds": "2026-12-09T18:33:12Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 15,
-              "name": "Post Run actions/setup-python@v5",
-              "started_at": "Post Run actions/setup-python@v5",
-              "completed_at": "2026-12-09T18:33:12Z",
-              "seconds": "2026-12-09T18:33:12Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 16,
-              "name": "Post Run actions/checkout@v4",
-              "started_at": "Post Run actions/checkout@v4",
-              "completed_at": "2026-12-09T18:33:12Z",
-              "seconds": "2026-12-09T18:33:13Z",
-              "conclusion": "success"
-            },
-            {
-              "number": 17,
-              "name": "Complete job",
-              "started_at": "Complete job",
-              "completed_at": "2026-12-09T18:33:13Z",
-              "seconds": "2026-12-09T18:33:13Z",
-              "conclusion": "success"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "run_id": 48369614771,
       "run_number": 1,
+      "id": 48369614771,
+      "head": "4a1a303",
       "event": "push",
-      "head_sha_short": "4a1a303",
-      "status": "completed",
       "conclusion": "success",
-      "created_at": "2026-12-09T18:05:40Z",
-      "updated_at": "2026-12-09T18:06:48Z",
-      "wall_clock_seconds": 68,
-      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48369614771",
+      "created": "2026-12-09T18:05:40Z",
+      "updated": "2026-12-09T18:06:48Z",
+      "wall": 68,
+      "url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48369614771",
       "jobs": [
         {
-          "job_id": 148537928701,
-          "name": "test (3.11)",
-          "started_at": "2026-12-09T18:05:44Z",
-          "completed_at": "2026-12-09T18:06:37Z",
-          "seconds": 53,
+          "name": "test (3.12)",
+          "id": 148537925915,
+          "start": "2026-12-09T18:05:44Z",
+          "end": "2026-12-09T18:06:47Z",
+          "sec": 63,
           "conclusion": "success",
-          "steps": []
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 6,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 17,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 32,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
         },
         {
-          "job_id": 148537925915,
-          "name": "test (3.12)",
-          "started_at": "2026-12-09T18:05:44Z",
-          "completed_at": "2026-12-09T18:06:47Z",
-          "seconds": 63,
+          "name": "test (3.11)",
+          "id": 148537928701,
+          "start": "2026-12-09T18:05:44Z",
+          "end": "2026-12-09T18:06:37Z",
+          "sec": 53,
           "conclusion": "success",
-          "steps": []
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 4,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 4,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 5,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 12,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 21,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_number": 2,
+      "id": 48375021430,
+      "head": "d16ab73",
+      "event": "push",
+      "conclusion": "success",
+      "created": "2026-12-09T18:32:17Z",
+      "updated": "2026-12-09T18:33:15Z",
+      "wall": 58,
+      "url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48375021430",
+      "jobs": [
+        {
+          "name": "test (3.12)",
+          "id": 148557271880,
+          "start": "2026-12-09T18:32:21Z",
+          "end": "2026-12-09T18:33:12Z",
+          "sec": 51,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 5,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 14,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 26,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.11)",
+          "id": 148557272346,
+          "start": "2026-12-09T18:32:21Z",
+          "end": "2026-12-09T18:33:14Z",
+          "sec": 53,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 3,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 5,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 15,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 25,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_number": 3,
+      "id": 48718107541,
+      "head": "477df68",
+      "event": "push",
+      "conclusion": "success",
+      "created": "2026-12-11T05:06:00Z",
+      "updated": "2026-12-11T05:07:18Z",
+      "wall": 78,
+      "url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48718107541",
+      "jobs": [
+        {
+          "name": "test (3.11)",
+          "id": 149757543909,
+          "start": "2026-12-11T05:06:03Z",
+          "end": "2026-12-11T05:06:54Z",
+          "sec": 51,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 6,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 14,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 26,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "id": 149757544254,
+          "start": "2026-12-11T05:06:04Z",
+          "end": "2026-12-11T05:07:17Z",
+          "sec": 73,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 7,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 21,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 35,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_number": 4,
+      "id": 48719831232,
+      "head": "7290abb",
+      "event": "push",
+      "conclusion": "success",
+      "created": "2026-12-11T05:19:42Z",
+      "updated": "2026-12-11T05:20:46Z",
+      "wall": 64,
+      "url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48719831232",
+      "jobs": [
+        {
+          "name": "test (3.11)",
+          "id": 149763255028,
+          "start": "2026-12-11T05:19:45Z",
+          "end": "2026-12-11T05:20:45Z",
+          "sec": 60,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 3,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 8,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 15,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 27,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "id": 149763255434,
+          "start": "2026-12-11T05:19:45Z",
+          "end": "2026-12-11T05:20:44Z",
+          "sec": 59,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 3,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 3,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 7,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 15,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 25,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_number": 5,
+      "id": 48721450092,
+      "head": "9c5ff22",
+      "event": "push",
+      "conclusion": "success",
+      "created": "2026-12-11T05:32:34Z",
+      "updated": "2026-12-11T05:33:50Z",
+      "wall": 76,
+      "url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48721450092",
+      "jobs": [
+        {
+          "name": "test (3.11)",
+          "id": 149768580380,
+          "start": "2026-12-11T05:32:37Z",
+          "end": "2026-12-11T05:33:41Z",
+          "sec": 64,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 6,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 18,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 31,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "id": 149768580844,
+          "start": "2026-12-11T05:32:37Z",
+          "end": "2026-12-11T05:33:50Z",
+          "sec": 73,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 7,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 22,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 37,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_number": 6,
+      "id": 48722521698,
+      "head": "369e7f1",
+      "event": "push",
+      "conclusion": "success",
+      "created": "2026-12-11T05:41:09Z",
+      "updated": "2026-12-11T05:42:19Z",
+      "wall": 70,
+      "url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48722521698",
+      "jobs": [
+        {
+          "name": "test (3.12)",
+          "id": 149772143953,
+          "start": "2026-12-11T05:41:12Z",
+          "end": "2026-12-11T05:42:19Z",
+          "sec": 67,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 6,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 19,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 33,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.11)",
+          "id": 149772144241,
+          "start": "2026-12-11T05:41:12Z",
+          "end": "2026-12-11T05:42:10Z",
+          "sec": 58,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 5,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 6,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 14,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 23,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_number": 7,
+      "id": 48725802343,
+      "head": "346d356",
+      "event": "push",
+      "conclusion": "success",
+      "created": "2026-12-11T06:07:16Z",
+      "updated": "2026-12-11T06:08:32Z",
+      "wall": 76,
+      "url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48725802343",
+      "jobs": [
+        {
+          "name": "test (3.11)",
+          "id": 149782883076,
+          "start": "2026-12-11T06:07:19Z",
+          "end": "2026-12-11T06:08:21Z",
+          "sec": 62,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 7,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 17,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 33,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "test (3.12)",
+          "id": 149782883484,
+          "start": "2026-12-11T06:07:19Z",
+          "end": "2026-12-11T06:08:31Z",
+          "sec": 72,
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "sec": 2,
+              "conclusion": "success"
+            },
+            {
+              "name": "Install",
+              "sec": 7,
+              "conclusion": "success"
+            },
+            {
+              "name": "Property tests (P1 P5)",
+              "sec": 20,
+              "conclusion": "success"
+            },
+            {
+              "name": "End-to-end walkthrough",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Evidence",
+              "sec": 36,
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload evidence",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "sec": 0,
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "sec": 1,
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "sec": 0,
+              "conclusion": "success"
+            }
+          ]
         }
       ]
     }
-  ],
-  "conclusions": [
-    "runs #1 to #6 all completed with conclusion success on both matrix entries",
-    "slowest job across all runs is 73 s (run #3, 3.12; also run #5, 3.12) against a 600 s timeout-minutes budget",
-    "the Install step executes in CI on every run, 5-8 s per job",
-    "the run of the commit that contains this file is quoted in the delivery write-up"
   ]
 }
