@@ -105,10 +105,10 @@ docs/evidence/          真实跑出来的证据
 `.github/workflows/ci.yml` 在 Python 3.11 与 3.12 上并行跑属性测试、端到端测试、样例计数，
 job 上设置 `timeout-minutes: 10`。`push` 到 main 即触发。
 
-真实运行记录（GitHub Actions，非本机模拟，数据取自 Actions 只读 API）：七次 run 全部 success，
-最慢 job 73 秒（600 秒预算）。最近一次 HEAD 346d356 的 run #7 整轮 76 秒，
-job `test (3.11)` 62 秒、`test (3.12)` 72 秒，`Install` 步骤各 7 秒；
-逐 run、逐 job、逐 step 计时见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`（run #1 至 #7）。
+真实运行记录（GitHub Actions，非本机模拟，数据取自 Actions 只读 API）。写这份 README 时仓库的 HEAD 是 346d356，
+它的 run #7 整轮 76 秒、job `test (3.11)` 62 秒 / `test (3.12)` 72 秒、`Install` 各 7 秒；截至该次推送的七次 run 全部 success，
+最慢 job 73 秒（600 秒预算）。逐 run、逐 job、逐 step 计时见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`（run #1 至 #7）。
+此后平台为本仓库后续提交自动触发的 run 不属于本文件记录范围，见 Actions 页面。
 
 Actions 页面：https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions ——
 最近一次 `push` 触发的 run 即为当前 HEAD 的构建。
