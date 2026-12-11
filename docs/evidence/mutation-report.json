@@ -1,0 +1,26 @@
+{
+  "description": "same five invariant assertions: pass on the reference SUT stub, must fail on every deliberately broken mutant",
+  "reference_sut": "passes all five invariant assertions",
+  "mutants": [
+    {
+      "mutant": "m1_last_wins",
+      "outcome": "caught (P1): 归属必须是最早报备的那一单"
+    },
+    {
+      "mutant": "m2_over_cap",
+      "outcome": "caught (P2): 奖励必须落在 [0, cap_fen] 区间内"
+    },
+    {
+      "mutant": "m3_over_clawback",
+      "outcome": "caught (P4): assertEquals"
+    },
+    {
+      "mutant": "m4_drops_debt",
+      "outcome": "caught (P5): 每一笔奖励 / 调整 / 冲回必须恰好上账一次"
+    },
+    {
+      "mutant": "m5_jitter",
+      "outcome": "caught (P3): 同一输入两次调用必须给出相同结果"
+    }
+  ]
+}

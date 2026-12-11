@@ -8,12 +8,20 @@ hypothesis 属性测试覆盖归属、奖励上限、确定性、冲回上界、
 
 金额一律是整数分（fen），任何环节都不出现浮点数。测试数据全部虚构。
 
+按工单统一技术约定，依赖其他工单的接口时先用接口桩或 mock 并在 README 写明对接点：本单交付物是
+测试工程，被测对象即本仓的 SUT 桩，验收对象是五条不变量与断言本身，不是桩的内部实现。接入真实的
+S6-REF 模块后，同一批断言原样复用（见下文「替换步骤」与「变异测试」）。
+
+测试总量 33 条：17 条属性测试（每条 250 例 × 2 种子）+ 10 条契约用例 + 5 条变异用例 + 1 条端到端链路。
+
 ## 一分钟复跑
 
 ```
 pip install -r requirements.txt
 python -m pytest tests/property -q      # P1..P5 属性测试
 python -m pytest tests/e2e -q           # 端到端结算链路
+python -m pytest tests/mutation -q      # 变异测试：同一批断言必须抓住 5 个错误实现
+python -m pytest tests -q               # 全量 33 passed
 python scripts/count_examples.py        # 每条属性实际跑了多少样例
 python scripts/ci_local.py              # 开发机自查回放，写 docs/evidence/ci-local-replay.md（非 CI 依据）
 ```
@@ -26,6 +34,7 @@ Python 3.11+。运行完毕证据写到 `docs/evidence/`：
 | `property-marks-11.log` / `-23.log` | 逐测试的样例数与耗时原始记录 |
 | `e2e-report.md` / `.json` | 端到端每一步的角色、状态、金额（整数分） |
 | `ci-log.md` / `.json` | CI 各步骤耗时与 job 总耗时对照 10 分钟预算 |
+| `mutation-report.json` | 5 个变异体被同一批断言抓住的逐条结果 |
 
 ## 五条属性
 
@@ -39,6 +48,27 @@ Python 3.11+。运行完毕证据写到 `docs/evidence/`：
 
 所有属性测试使用同一个 profile：`max_examples=250`、`deadline=None`、`derandomize=True`，
 因此失败可以用 `--hypothesis-seed` 复现，也可以通过 `HYPOTHESIS_SEED` 换一组样例。
+
+## 断言有杀伤力：变异测试
+
+断言取自工单的五条不变量，只调用 `protocol.py` 的四个函数，不读桩的私有状态。为了证明它们不是
+「不变量套不变量」的套套逻辑，仓里放了五个**故意写错**的实现（`src/refattr/mutants.py`，每个只坏一处）：
+
+| 变异体 | 坏在哪 | 违反 |
+| --- | --- | --- |
+| `m1_last_wins` | 归属改成「最后报备者赢」 | P1 |
+| `m2_over_cap` | 奖励不夹上限，可超过 cap_fen | P2 |
+| `m3_over_clawback` | 冲回比已入账奖励多 1 分 | P4 |
+| `m4_drops_debt` | 结算单丢掉负数行（结转债务蒸发） | P5 |
+| `m5_jitter` | 同一输入隔次调用 +1 分 | P3 |
+
+`tests/mutation/test_mutants_are_caught.py` 对每个变异体跑**同一批**断言（`tests/property/assertions.py`）：
+先在正常桩上跑要求全部通过，再换变异体要求必须抛 `AssertionError`。实测 5 个变异体全部被抓住，
+正常桩全部通过 —— 同一批断言、不同实现，这是断言有杀伤力的可执行证据。
+
+```
+python -m pytest tests/mutation -q     # 5 passed，结果写到 docs/evidence/mutation-report.json
+```
 
 ## 结算口径
 
@@ -64,6 +94,9 @@ src/refattr/sut.py      SUT 桩：四个纯函数对参考规则的委托，无�
 tests/property/         P1..P5 属性测试与共享策略
 tests/contract/         契约用例（只依赖 protocol.py，换实现不改文件）
 tests/e2e/              端到端结算链路
+tests/mutation/         变异测试：同一批断言对 5 个错误实现必须报错
+src/refattr/mutants.py  5 个故意写错的 protocol 实现（每个只坏一处）
+tests/property/assertions.py  五条不变量的可复用断言（只依赖 protocol）
 scripts/                count_examples.py（样例计数）、ci_local.py（按 CI 步骤计时）
 .github/workflows/ci.yml CI 配置片段
 docs/evidence/          真实跑出来的证据
@@ -105,10 +138,14 @@ docs/evidence/          真实跑出来的证据
 `.github/workflows/ci.yml` 在 Python 3.11 与 3.12 上并行跑属性测试、端到端测试、样例计数，
 job 上设置 `timeout-minutes: 10`。`push` 到 main 即触发。
 
-真实运行记录（GitHub Actions，非本机模拟，数据取自 Actions 只读 API）。写这份 README 时仓库的 HEAD 是 346d356，
-它的 run #7 整轮 76 秒、job `test (3.11)` 62 秒 / `test (3.12)` 72 秒、`Install` 各 7 秒；截至该次推送的七次 run 全部 success，
-最慢 job 73 秒（600 秒预算）。逐 run、逐 job、逐 step 计时见 `docs/evidence/ci-log.md` 与 `docs/evidence/ci-log.json`（run #1 至 #7）。
-此后平台为本仓库后续提交自动触发的 run 不属于本文件记录范围，见 Actions 页面。
+`timeout-minutes: 10` 是硬上限：任何 job 超过 600 秒会被 GitHub 直接判为失败，所以 CI 耗时不是靠机器速度
+「大概够快」，而是有超时兜底的硬约束。
+
+真实运行记录（GitHub Actions，非本机模拟，数据取自 Actions 只读 API）。`docs/evidence/ci-log.md` 与
+`docs/evidence/ci-log.json` 逐 run、逐 job、逐 step 记录了 run #1 至 #11：全部 success，最慢 job 73 秒，
+距 600 秒上限还有 8 倍余量。本文件写完后平台继续为后续提交自动触发 run，那些 run 见 Actions 页面。
+
+开发机复跑耗时会随 hypothesis 长尾波动（实测 40–170 秒），**不作为 AC 依据**；AC3 只认 Actions 上的 run。
 
 Actions 页面：https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions ——
 最近一次 `push` 触发的 run 即为当前 HEAD 的构建。
