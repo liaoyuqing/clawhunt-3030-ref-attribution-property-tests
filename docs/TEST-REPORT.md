@@ -2,7 +2,7 @@
 
 结论：`python -m pytest tests` 共 33 passed（17 条属性测试 + 10 条契约用例 + 5 条变异用例 + 1 条端到端链路）。
 17 条属性测试每条在两个种子上各生成 250 个样例，合计 8500 个样例；端到端链路逐步记录状态与整数分金额；
-同一批不变量断言对 5 个故意写错的实现全部报错、对正常桩全部通过；真实 GitHub Actions 十一次 run 全部 success，
+同一批不变量断言（对应 `docs/spec.md` 的 S1..S9）对 5 个故意写错的实现全部报错、对正常桩全部通过；真实 GitHub Actions 十一次 run 全部 success，
 最慢 job 73 秒，远在 10 分钟硬预算之内（最新 run #11：整轮 60 秒，两个 job 57 与 49 秒）。
 以下数字都来自本仓 `docs/evidence/` 下的真实运行记录。
 
@@ -30,26 +30,27 @@
 
 `tests/e2e/test_e2e_settlement.py` 用虚构数据跑完全链路，逐步写入 `docs/evidence/e2e-report.md`：
 
-| 步骤 | 角色 | 状态 | 金额（分） | 备注 |
-| --- | --- | --- | --- | --- |
-| 0 | 系统 | partner_registered | 0 | 费率 500bp，固定 2000，上限 50000 |
-| 1 | 渠道方 | submitted | 0 | 申请 ap-0001 |
-| 2 | 渠道运营 | approved | 0 | 审核通过 |
-| 3 | 渠道方 | submitted | 0 | 报备 rf-00001 |
-| 4 | 渠道运营 | accepted | 0 | 归属受理，胜出者 rf-00001 |
-| 5 | 销售 | signed | 0 | 合同 ct-1001 |
-| 6 | 财务 | posted | 400000 | 回款 pm-1 |
-| 7 | 渠道运营 | calculated | 22000 | 400000 × 500bp + 2000 |
-| 8 | 系统 | draft | 22000 | 结算单 st-00001 |
-| 9 | 渠道方 | confirmed | 22000 | 收款方确认 |
-| 10 | 财务 | approved | 22000 | 财务审批 |
-| 11 | 财务 | paid | 22000 | 登记付款 |
-| 12 | 财务 | clawback | -5500 | 退款 100000 / 回款 400000，冲回 22000 × 100000 / 400000 |
-| 13 | 系统 | draft | -5500 | 下一期结算单抵扣 |
-| 14 | 财务 | adjustment_approved | -3000 | 已审批调整 adj-0001 |
-| 15 | 系统 | conservation | 13500 | 守恒校验 |
+| 步骤 | 规格 | 角色 | 状态 | 金额（分） | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | S1 | 系统 | partner_registered | 0 | 费率 500bp，固定 2000，上限 50000 |
+| 1 | S1 | 渠道方 | submitted | 0 | 申请 ap-0001 |
+| 2 | S1 | 渠道运营 | approved | 0 | 审核通过 |
+| 3 | S2 | 渠道方 | submitted | 0 | 报备 rf-00001 |
+| 4 | S2 | 渠道运营 | accepted | 0 | 归属受理，胜出者 rf-00001 |
+| 5 | S1 | 销售 | signed | 0 | 合同 ct-1001 |
+| 6 | S3 | 财务 | posted | 400000 | 回款 pm-1 |
+| 7 | S3 | 渠道运营 | calculated | 22000 | 400000 × 500bp + 2000 |
+| 8 | S6 | 系统 | draft | 22000 | 结算单 st-00001 |
+| 9 | S1 | 渠道方 | confirmed | 22000 | 收款方确认 |
+| 10 | S1 | 财务 | approved | 22000 | 财务审批 |
+| 11 | S6 | 财务 | paid | 22000 | 登记付款 |
+| 12 | S4 | 财务 | clawback | -5500 | 退款 100000 / 回款 400000，冲回 22000 × 100000 / 400000 |
+| 13 | S8 | 系统 | draft | -5500 | 下一期结算单抵扣 |
+| 14 | S7 | 财务 | adjustment_approved | -3000 | 已审批调整 adj-0001 |
+| 15 | S7 | 系统 | conservation | 13500 | 守恒校验 |
 
-守恒：已结算 22000 + 结转 -8500 + 待结算 0 = 13500 = 奖励 22000 + 调整 -3000 − 冲回 5500。
+每步的规格编号与 `docs/spec.md` 末节「规格与测试的对应」表一致（S1 状态机、S2 归属、S3 金额、S4 冲回、S6 结算单、S7 守恒、S8 期归属与抵扣）。
+守恒：已结算 22000 + 结转 -8500 + 待结算 0 = 13500 = 奖励 22000 + 调整 -3000 − 冲回 5500（S7）。
 
 ## 2.5 变异测试（证明断言有杀伤力）
 
@@ -58,15 +59,17 @@
 把同一批断言跑两遍——先在正常桩（`ReferenceSut`）上要求全部通过，再换成 `src/refattr/mutants.py`
 里五个「每个只坏一处」的实现，要求必须抛 `AssertionError`。实测结果：
 
-| 变异体 | 改动 | 违反 | 结果 |
+| 变异体 | 改动 | 违反 | 被哪条断言抓住 |
 | --- | --- | --- | --- |
-| `m1_last_wins` | 归属改成最后报备者赢 | P1 | AssertionError，被抓住 |
-| `m2_over_cap` | 奖励不夹上限 | P2 | AssertionError，被抓住 |
-| `m3_over_clawback` | 冲回比已入账多 1 分 | P4 | AssertionError，被抓住 |
-| `m4_drops_debt` | 结算单丢掉负数行 | P5 | AssertionError，被抓住 |
-| `m5_jitter` | 隔次调用 +1 分 | P3 | AssertionError，被抓住 |
+| `m1_last_wins` | 归属改成最后报备者赢 | S2 / P1 | 「归属必须是最早报备的那一单」 |
+| `m2_float_negative` | 金额改成 float、不夹 0 与上限 | S3 / P2 | 「amount_fen 必须是整数分」 |
+| `m3_over_clawback` | 冲回比已入账多 1 分 | S4 / P4 | 「冲回必须等于按比例计算的上界」 |
+| `m4_drops_debt` | 结算单丢掉负数行 | S6 / P5 | 「每一笔奖励 / 调整 / 冲回必须恰好上账一次」 |
+| `m5_order_dependent` | 按「余额不为负」的流水轧差，金额随上账顺序变化 | S6、S7 / P5 | 「结算单金额必须等于期初 + 结算行之和」 |
 
-`python -m pytest tests/mutation` → 5 passed；逐条结果见 `docs/evidence/mutation-report.json`。
+若断言只是复述桩的实现，变异体就会通过；这里 5/5 被杀，而同一个 `run_all` 在正常桩上不抛任何断言。
+
+`python -m pytest tests/mutation` → 5 passed；逐条结果（含每个变异体被哪条断言、哪条规格抓住）见 `docs/evidence/mutation-report.json`。
 
 ## 3. CI 时间（对应验收标准 3）
 
@@ -100,7 +103,7 @@ job `test (3.12)` Install 6 秒、Property tests 15 秒、Evidence 27 秒。
 `docs/evidence/ci-local-replay.md|json`。
 ## 4. 已知限制
 
-- 被测对象是本仓的 SUT 桩（`src/refattr/sut.py`），不是生产代码：状态全在内存，没有任何锁或可变全局状态，
+- 被测对象是本仓的 SUT 桩（`src/refattr/sut.py`），其规格是 `docs/spec.md` 的 S1..S9，不是生产代码：状态全在内存，没有任何锁或可变全局状态，
   并发交错用操作序列的确定性重放表达；断言只依赖 `protocol.py`，接入真实模块后原样复用（替换步骤见 README）。
 - S2-IAM / S2-CRM 为接口桩，真实接入时按 README 的对接点替换。
 - hypothesis 使用 `derandomize=True`，样例可复现但覆盖面依赖策略本身；换种子需要显式设置 `HYPOTHESIS_SEED`。

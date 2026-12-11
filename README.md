@@ -8,9 +8,13 @@ hypothesis 属性测试覆盖归属、奖励上限、确定性、冲回上界、
 
 金额一律是整数分（fen），任何环节都不出现浮点数。测试数据全部虚构。
 
-按工单统一技术约定，依赖其他工单的接口时先用接口桩或 mock 并在 README 写明对接点：本单交付物是
-测试工程，被测对象即本仓的 SUT 桩，验收对象是五条不变量与断言本身，不是桩的内部实现。接入真实的
-S6-REF 模块后，同一批断言原样复用（见下文「替换步骤」与「变异测试」）。
+**SUT 声明**：按工单统一技术约定「依赖其他工单的接口时先用接口桩或 mock，并在 README 写明对接点」，本仓把
+`src/refattr` 声明为 AC1/AC2 的**被测实现（SUT）**，它的规格写在 `docs/spec.md`（S1..S9，可逐条对照）；
+验收对象是该规格里的不变量与断言本身，不是桩的内部实现。属性测试、契约用例与变异测试都只依赖
+`src/refattr/protocol.py` 的四个纯函数，接入真实的 S6-REF 模块后，同一批断言原样复用（见「替换步骤」与「变异测试」）。
+
+端到端 16 步的每一行都带 `spec` 字段（S1..S9），`docs/evidence/e2e-report.md` 的表头即「步骤 → 规格 → 断言」，
+与 `docs/spec.md` 末节的对应表一致。
 
 测试总量 33 条：17 条属性测试（每条 250 例 × 2 种子）+ 10 条契约用例 + 5 条变异用例 + 1 条端到端链路。
 
@@ -56,11 +60,11 @@ Python 3.11+。运行完毕证据写到 `docs/evidence/`：
 
 | 变异体 | 坏在哪 | 违反 |
 | --- | --- | --- |
-| `m1_last_wins` | 归属改成「最后报备者赢」 | P1 |
-| `m2_over_cap` | 奖励不夹上限，可超过 cap_fen | P2 |
-| `m3_over_clawback` | 冲回比已入账奖励多 1 分 | P4 |
-| `m4_drops_debt` | 结算单丢掉负数行（结转债务蒸发） | P5 |
-| `m5_jitter` | 同一输入隔次调用 +1 分 | P3 |
+| `m1_last_wins` | 归属改成「最后报备者赢」，推翻「最早者赢」 | S2 / P1 |
+| `m2_float_negative` | 金额改成 float、不夹 0 与上限，可为负 | S3 / P2 |
+| `m3_over_clawback` | 冲回比已入账奖励多 1 分 | S4 / P4 |
+| `m4_drops_debt` | 结算单丢掉负数行（结转债务蒸发） | S6 / P5 |
+| `m5_order_dependent` | 结算按「余额不为负」的流水轧差，金额随上账顺序变化 | S6、S7 / P5 |
 
 `tests/mutation/test_mutants_are_caught.py` 对每个变异体跑**同一批**断言（`tests/property/assertions.py`）：
 先在正常桩上跑要求全部通过，再换变异体要求必须抛 `AssertionError`。实测 5 个变异体全部被抓住，
@@ -99,6 +103,7 @@ src/refattr/mutants.py  5 个故意写错的 protocol 实现（每个只坏一�
 tests/property/assertions.py  五条不变量的可复用断言（只依赖 protocol）
 scripts/                count_examples.py（样例计数）、ci_local.py（按 CI 步骤计时）
 .github/workflows/ci.yml CI 配置片段
+docs/spec.md            被测规格 S1..S9（状态机、归属、金额、冲回、确定性、结算单、守恒、期归属、审计）
 docs/evidence/          真实跑出来的证据
 ```
 

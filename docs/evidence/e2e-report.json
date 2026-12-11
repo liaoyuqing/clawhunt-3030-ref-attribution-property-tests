@@ -2,6 +2,7 @@
   "steps": [
     {
       "step": 0,
+      "spec": "S1",
       "actor": "system",
       "state": "partner_registered",
       "amount_fen": 0,
@@ -9,6 +10,7 @@
     },
     {
       "step": 1,
+      "spec": "S1",
       "actor": "channel partner",
       "state": "submitted",
       "amount_fen": 0,
@@ -16,6 +18,7 @@
     },
     {
       "step": 2,
+      "spec": "S1",
       "actor": "partner ops",
       "state": "approved",
       "amount_fen": 0,
@@ -23,6 +26,7 @@
     },
     {
       "step": 3,
+      "spec": "S2",
       "actor": "channel partner",
       "state": "submitted",
       "amount_fen": 0,
@@ -30,6 +34,7 @@
     },
     {
       "step": 4,
+      "spec": "S2",
       "actor": "partner ops",
       "state": "accepted",
       "amount_fen": 0,
@@ -37,6 +42,7 @@
     },
     {
       "step": 5,
+      "spec": "S1",
       "actor": "sales",
       "state": "signed",
       "amount_fen": 0,
@@ -44,6 +50,7 @@
     },
     {
       "step": 6,
+      "spec": "S3",
       "actor": "finance",
       "state": "posted",
       "amount_fen": 400000,
@@ -51,6 +58,7 @@
     },
     {
       "step": 7,
+      "spec": "S3",
       "actor": "partner ops",
       "state": "calculated",
       "amount_fen": 22000,
@@ -58,6 +66,7 @@
     },
     {
       "step": 8,
+      "spec": "S6",
       "actor": "system",
       "state": "draft",
       "amount_fen": 22000,
@@ -65,6 +74,7 @@
     },
     {
       "step": 9,
+      "spec": "S1",
       "actor": "channel partner",
       "state": "confirmed",
       "amount_fen": 22000,
@@ -72,6 +82,7 @@
     },
     {
       "step": 10,
+      "spec": "S1",
       "actor": "finance",
       "state": "approved",
       "amount_fen": 22000,
@@ -79,6 +90,7 @@
     },
     {
       "step": 11,
+      "spec": "S6",
       "actor": "finance",
       "state": "paid",
       "amount_fen": 22000,
@@ -86,6 +98,7 @@
     },
     {
       "step": 12,
+      "spec": "S4",
       "actor": "finance",
       "state": "clawback",
       "amount_fen": -5500,
@@ -93,6 +106,7 @@
     },
     {
       "step": 13,
+      "spec": "S8",
       "actor": "system",
       "state": "draft",
       "amount_fen": -5500,
@@ -100,6 +114,7 @@
     },
     {
       "step": 14,
+      "spec": "S7",
       "actor": "finance",
       "state": "adjustment_approved",
       "amount_fen": -3000,
@@ -107,6 +122,7 @@
     },
     {
       "step": 15,
+      "spec": "S7",
       "actor": "system",
       "state": "conservation",
       "amount_fen": 13500,

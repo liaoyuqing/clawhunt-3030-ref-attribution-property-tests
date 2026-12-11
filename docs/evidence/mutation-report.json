@@ -7,20 +7,20 @@
       "outcome": "caught (P1): 归属必须是最早报备的那一单"
     },
     {
-      "mutant": "m2_over_cap",
-      "outcome": "caught (P2): 奖励必须落在 [0, cap_fen] 区间内"
+      "mutant": "m2_float_negative",
+      "outcome": "caught (P2): amount_fen 必须是整数分"
     },
     {
       "mutant": "m3_over_clawback",
-      "outcome": "caught (P4): assertEquals"
+      "outcome": "caught (P4): 冲回必须等于按比例计算的上界（规格 S4）"
     },
     {
       "mutant": "m4_drops_debt",
       "outcome": "caught (P5): 每一笔奖励 / 调整 / 冲回必须恰好上账一次"
     },
     {
-      "mutant": "m5_jitter",
-      "outcome": "caught (P3): 同一输入两次调用必须给出相同结果"
+      "mutant": "m5_order_dependent",
+      "outcome": "caught (P5): 结算单金额必须等于期初 + 结算行之和（规格 S6）"
     }
   ]
 }

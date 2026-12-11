@@ -92,7 +92,7 @@ def assert_p4_clawback_bounds(engine: AttributionEngine, reward_fen: int,
     else:
         paid_back = min(refund_fen, payment_fen)
         expected = min(reward_fen * paid_back // payment_fen, reward_fen)
-    assert amount == expected
+    assert amount == expected, "冲回必须等于按比例计算的上界（规格 S4）"
 
 
 def assert_p5_conservation(engine: AttributionEngine, partner_id: str, periods) -> None:
@@ -107,7 +107,8 @@ def assert_p5_conservation(engine: AttributionEngine, partner_id: str, periods) 
             assert_int_fen(amount, "结算行金额")
             placed.append((ref, kind))
         line_sum = sum(amount for _ref, _kind, amount in view.lines)
-        assert view.amount_fen == view.opening_fen + line_sum
+        assert view.amount_fen == view.opening_fen + line_sum, \
+            "结算单金额必须等于期初 + 结算行之和（规格 S6）"
         money = (sum(r.amount_fen for r in rewards)
                  + sum(a.amount_fen for a in adjustments)
                  - sum(c.amount_fen for c in clawbacks))
