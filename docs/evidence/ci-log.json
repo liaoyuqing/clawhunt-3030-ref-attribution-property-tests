@@ -21,6 +21,217 @@
   "timeout_triggered": false,
   "runs": [
     {
+      "run_id": 48718107541,
+      "run_number": 3,
+      "event": "push",
+      "head_sha": "477df689d1564381cf559f408d4bcb844d6e2d7a",
+      "head_sha_short": "477df68",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-11T05:06:00Z",
+      "updated_at": "2026-12-11T05:07:18Z",
+      "wall_clock_seconds": 78,
+      "html_url": "https://github.com/liaoyuqing/clawhunt-3030-ref-attribution-property-tests/actions/runs/48718107541",
+      "jobs": [
+        {
+          "job_id": 149757543909,
+          "name": "test (3.11)",
+          "started_at": "2026-12-11T05:06:03Z",
+          "completed_at": "2026-12-11T05:06:54Z",
+          "seconds": 51,
+          "conclusion": "success",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "started_at": "2026-12-11T05:06:04Z",
+              "completed_at": "2026-12-11T05:06:05Z",
+              "seconds": 1,
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@v4",
+              "started_at": "2026-12-11T05:06:05Z",
+              "completed_at": "2026-12-11T05:06:05Z",
+              "seconds": 0,
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run actions/setup-python@v5",
+              "started_at": "2026-12-11T05:06:05Z",
+              "completed_at": "2026-12-11T05:06:06Z",
+              "seconds": 1,
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install",
+              "started_at": "2026-12-11T05:06:06Z",
+              "completed_at": "2026-12-11T05:06:12Z",
+              "seconds": 6,
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Property tests (P1 P5)",
+              "started_at": "2026-12-11T05:06:12Z",
+              "completed_at": "2026-12-11T05:06:26Z",
+              "seconds": 14,
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "End-to-end walkthrough",
+              "started_at": "2026-12-11T05:06:26Z",
+              "completed_at": "2026-12-11T05:06:26Z",
+              "seconds": 0,
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Evidence",
+              "started_at": "2026-12-11T05:06:26Z",
+              "completed_at": "2026-12-11T05:06:52Z",
+              "seconds": 26,
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Upload evidence",
+              "started_at": "2026-12-11T05:06:52Z",
+              "completed_at": "2026-12-11T05:06:53Z",
+              "seconds": 1,
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Post Run actions/setup-python@v5",
+              "started_at": "2026-12-11T05:06:53Z",
+              "completed_at": "2026-12-11T05:06:53Z",
+              "seconds": 0,
+              "conclusion": "success"
+            },
+            {
+              "number": 16,
+              "name": "Post Run actions/checkout@v4",
+              "started_at": "2026-12-11T05:06:53Z",
+              "completed_at": "2026-12-11T05:06:53Z",
+              "seconds": 0,
+              "conclusion": "success"
+            },
+            {
+              "number": 17,
+              "name": "Complete job",
+              "started_at": "2026-12-11T05:06:53Z",
+              "completed_at": "2026-12-11T05:06:53Z",
+              "seconds": 0,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "job_id": 149757544254,
+          "name": "test (3.12)",
+          "started_at": "2026-12-11T05:06:04Z",
+          "completed_at": "2026-12-11T05:07:17Z",
+          "seconds": 73,
+          "conclusion": "success",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "started_at": "2026-12-11T05:06:05Z",
+              "completed_at": "2026-12-11T05:06:06Z",
+              "seconds": 1,
+              "conclusion": "success"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/checkout@v4",
+              "started_at": "2026-12-11T05:06:06Z",
+              "completed_at": "2026-12-11T05:06:07Z",
+              "seconds": 1,
+              "conclusion": "success"
+            },
+            {
+              "number": 3,
+              "name": "Run actions/setup-python@v5",
+              "started_at": "2026-12-11T05:06:07Z",
+              "completed_at": "2026-12-11T05:06:09Z",
+              "seconds": 2,
+              "conclusion": "success"
+            },
+            {
+              "number": 4,
+              "name": "Install",
+              "started_at": "2026-12-11T05:06:09Z",
+              "completed_at": "2026-12-11T05:06:16Z",
+              "seconds": 7,
+              "conclusion": "success"
+            },
+            {
+              "number": 5,
+              "name": "Property tests (P1 P5)",
+              "started_at": "2026-12-11T05:06:16Z",
+              "completed_at": "2026-12-11T05:06:37Z",
+              "seconds": 21,
+              "conclusion": "success"
+            },
+            {
+              "number": 6,
+              "name": "End-to-end walkthrough",
+              "started_at": "2026-12-11T05:06:37Z",
+              "completed_at": "2026-12-11T05:06:38Z",
+              "seconds": 1,
+              "conclusion": "success"
+            },
+            {
+              "number": 7,
+              "name": "Evidence",
+              "started_at": "2026-12-11T05:06:38Z",
+              "completed_at": "2026-12-11T05:07:13Z",
+              "seconds": 35,
+              "conclusion": "success"
+            },
+            {
+              "number": 8,
+              "name": "Upload evidence",
+              "started_at": "2026-12-11T05:07:13Z",
+              "completed_at": "2026-12-11T05:07:15Z",
+              "seconds": 2,
+              "conclusion": "success"
+            },
+            {
+              "number": 15,
+              "name": "Post Run actions/setup-python@v5",
+              "started_at": "2026-12-11T05:07:15Z",
+              "completed_at": "2026-12-11T05:07:15Z",
+              "seconds": 0,
+              "conclusion": "success"
+            },
+            {
+              "number": 16,
+              "name": "Post Run actions/checkout@v4",
+              "started_at": "2026-12-11T05:07:15Z",
+              "completed_at": "2026-12-11T05:07:15Z",
+              "seconds": 0,
+              "conclusion": "success"
+            },
+            {
+              "number": 17,
+              "name": "Complete job",
+              "started_at": "2026-12-11T05:07:15Z",
+              "completed_at": "2026-12-11T05:07:15Z",
+              "seconds": 0,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "run_id": 48375021430,
       "run_number": 2,
       "event": "push",
@@ -266,9 +477,10 @@
     }
   ],
   "conclusions": [
+    "run #3 head 477df68: whole run 78 s, jobs 51 s (3.11) and 73 s (3.12), both success",
     "run #2 head d16ab73: whole run 58 s, jobs 51 s (3.12) and 53 s (3.11), both success",
-    "the Install step executes in CI (pip install -r requirements.txt), 5 s on each job of run #2",
-    "slowest job of run #2 is 53 s against a 600 s timeout-minutes budget, so the timeout never triggers",
+    "the Install step executes in CI (pip install -r requirements.txt), 6-7 s on run #3 and 5 s on run #2",
+    "slowest job across all runs is 73 s against a 600 s timeout-minutes budget, so the timeout never triggers",
     "run #1 head 4a1a303: whole run 68 s, jobs 53 s (3.11) and 63 s (3.12), both success",
     "step seconds are derived from the per-step started_at / completed_at reported by the API, sub-second steps show 0"
   ]
